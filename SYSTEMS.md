@@ -7,14 +7,17 @@
 
 | | main | openworld |
 |---|---|---|
-| ไฟล์ Java (`src/main`) | 176 | 149 |
-| คำสั่งระดับบนสุด (top-level) | 29 | 24 |
-| คำสั่งย่อยทั้งหมด (`literal` ไม่ซ้ำ) | 92 | 76 |
+| ไฟล์ Java (`src/main`) | 176 | 144 |
+| คำสั่งระดับบนสุด (top-level) | 29 | 23 |
+| คำสั่งย่อยทั้งหมด (`literal` ไม่ซ้ำ) | 92 | 68 |
 | ไฟล์ Mixin | 32 | 28 |
-| ไฟล์เทสต์ | 75 | 66 |
-| เทสต์ที่รันได้ | 394 | 360 |
+| ไฟล์เทสต์ | 75 | 60 |
+| เทสต์ที่รันได้ (`@Test`) | 394 | 340 |
+| config key (`ClaimMapConfig`) | 157 | 128 |
 
 `✓` = มีในแบรนด์นั้น · `—` = ไม่มี
+
+ตัวเลขทั้งหมดวัดสด ณ commit `287e5d4` ด้วยคำสั่งในหัวข้อ [วิธีวัดซ้ำ](#วิธีวัดซ้ำ) ถ้าตัวเลขในตารางไม่ตรงกับที่วัดได้ ให้ยึดผลจากคำสั่ง
 
 ## เศรษฐกิจ
 
@@ -39,8 +42,8 @@
 | วาร์ปหาผู้เล่น | ✓ | ✓ | `/tpa` `/tpaccept` `/tpdeny` `/tpacancel` |
 | จุดตายครั้งล่าสุด | ✓ | — | `/sb deaths` (อันดับผู้ตายมากสุด) มีทั้งสองฝั่ง · `/d` (พิกัดจุดตายล่าสุด) มีเฉพาะ main |
 | หลายโลก / หลายมิติ + ป้ายชื่อโลก | ✓ | ✓ | `/main` + `/lobby` (ลงทะเบียนตามชื่อโลกอัตโนมัติ) |
-| จุดเกิดตอนตาย (เตียง → สุ่มในโลกหลัก → lobby) | ✓ | ✓ | `RespawnChoice` + `WorldSpawnProtection` (หลังตายไม่เขียนทับเตียงแล้ว) |
-| ผ่านประตู Nether/End ระหว่างต่อสู้ไม่ถือว่าหนีการต่อสู้ | ✓ | ✓ | `mixin/CombatPortalEscapeMixin` + `CombatTagManager.exemptNextLevelChange` |
+| จุดเกิดตอนตาย (เตียง → สุ่มในโลกหลัก → lobby) | ✓ | ✓ | `WorldSpawnProtection` (ทั้งสองแบรนด์) · openworld เพิ่ม `RespawnChoice` เป็นตัวตัดสินแบบ pure logic ที่ทดสอบแยกได้ |
+| ผ่านประตู Nether/End ระหว่างต่อสู้ไม่ถือว่าหนีการต่อสู้ | — | ✓ | `mixin/CombatPortalEscapeMixin` + `CombatTagManager.exemptNextLevelChange` (openworld เท่านั้น) |
 | เลือกโลกผ่าน GUI | ✓ | — | `/wo` |
 | โลก `find` (โหลดโดย `setup.sh` จากรีลีส `findmap`) | ✓ | — | คำสั่ง `/find` สร้างตอนรันจากชื่อโลก (`WorldManager.registerWorldCommand`) ไม่ใช่ `literal` ในโค้ด |
 | สนาม End (EndArena) | ✓ | — | `world/EndArenaManager` |
@@ -145,7 +148,7 @@ itemVanishOnReturn itemClearOnShutdown
 | เวลาจริง / อากาศจริง | ✓ | ✓ | `world/RealWorldSync` |
 | นาฬิกาโลก + งานตามเวลา | ✓ | ✓ | `/time` `world/GameClock` |
 | สำรองโลกอัตโนมัติ | ✓ | ✓ | `world/WorldBackupManager` |
-| สร้างโลกล่วงหน้า (pregen) | ✓ | ✓ | `/pregen` `world/PregenManager` |
+| สร้างโลกล่วงหน้า (pregen) | ✓ | — | main: `/pregen` `world/PregenManager` · openworld: ไม่มี engine ในม็อด — pregen เป็นของม็อด `twg` (`/twg pregen info`) และ branch `tsmp-pregen-twg` |
 | รีสตาร์ทเซิร์ฟเวอร์ตามเวลา | ✓ | ✓ | `AutoRestartScheduler` |
 | โหลด/ปลดโหลดโลกที่ไม่ได้ใช้ | ✓ | ✓ | `worldIdleUnloadSeconds` `WorldScanner` |
 | กันโพรแทกต์พื้นที่ spawn | ✓ | ✓ | `WorldSpawnProtection` |
@@ -201,5 +204,167 @@ itemVanishOnReturn itemClearOnShutdown
 | `modo.zip` | `libs/perf/` 13 ม็อด | modo ส่งเวอร์ชันเก่ากว่าและซ้ำกับที่ฝังอยู่แล้ว |
 
 ดูเวอร์ชันม็อดประสิทธิภาพทั้งหมดที่ [PERF_MODS.md](PERF_MODS.md)
-การเทียบสองแบรนด์แบบละเอียด (ขนาด, mixin, config, คำสั่ง ที่ต่างกัน) อยู่ที่ [BRANDS.md](BRANDS.md)
 คำสั่งทั้งหมดที่ผู้เล่นใช้ได้อยู่ที่ [COMMANDS.md](COMMANDS.md)
+
+---
+
+# ภาคผนวก: ความต่างเชิงโครงสร้างระหว่างสองแบรนด์
+
+ส่วนที่เหลือของเอกสารนี้คือรายละเอียดว่าโค้ดสองแบรนด์ต่างกันตรงไหน มากแค่ไหน และอ้างคลาส/ไฟล์ไหน
+
+## A. คำสั่งที่ต่างกัน
+
+### ระดับบนสุด (29 vs 23)
+
+**มีเฉพาะ main** (7):
+
+| คำสั่ง | ทำอะไร |
+|---|---|
+| `claim` | ระบบเขตที่ดินทั้งหมด |
+| `map` | แผนที่เขต 500×500 |
+| `duel` | ดูเอลตัวต่อตัว (`duel/`) |
+| `pl` | ย่อของ `duel` |
+| `img` | แปลงรูปเป็นแผนที่ (`image/`) |
+| `wo` | ตัวเลือกโลกผ่าน GUI (`world/WorldManager`) |
+| `pregen` | สร้างโลกล่วงหน้า (`world/PregenManager`) — ถูกถอดออกจาก openworld แล้ว |
+
+**มีเฉพาะ openworld** (1):
+
+| คำสั่ง | ทำอะไร |
+|---|---|
+| `queue` | คิวเข้าคิวเมื่อคนเต็ม (`LoginQueue`) |
+
+**ใช้ร่วมกัน 22 คำสั่ง** — `ah auth buy delhome eco help home mail main order pay price sb sell sethome skin timesmp tpa tpacancel tpaccept tpdeny twhite`
+
+`wo` อยู่ใน main เท่านั้น — openworld ไม่มีตัวเลือกโลก แต่ยังมี `/main` `/lobby` จาก `world/WorldManager`
+
+### literal ที่มีเฉพาะ main
+
+ทั้งหมดมาจากกลุ่ม `/claim ...` ยกเว้น `map` ที่เป็นคำสั่งบนสุด — ยืนยันได้ว่าการถอดระบบที่ดินออกจาก openworld ถอดครบทุก subcommand ไม่ใช่แค่ซ่อน
+
+```bash
+for b in main timesmp-openworld; do
+  for f in $(git grep -l 'dispatcher.register' $b -- src/main/java | sed "s|^$b:||"); do
+    git show $b:$f | grep -oE 'register\(Commands\.literal\("[a-z0-9_-]+"' | sed 's/.*literal("//;s/"//'
+  done | sort -u > /tmp/tops-$b.txt
+done
+comm -23 /tmp/tops-main.txt /tmp/tops-timesmp-openworld.txt   # main เฉพาะ
+comm -13 /tmp/tops-main.txt /tmp/tops-timesmp-openworld.txt   # openworld เฉพาะ
+```
+
+## B. ไฟล์ Mixin ที่ต่างกัน (32 vs 28)
+
+### มีเฉพาะ main (7 ไฟล์)
+
+| ไฟล์ | ทำอะไร |
+|---|---|
+| `mixin/PortalGateMixin` | ล็อกพอร์ทัลตามโลก |
+| `mixin/NetherPortalBlockMixin` | บังคับจุดหมายของประตู Nether |
+| `mixin/NetherPortalBlockInvoker` | เปิด `NetherPortalBlock` ให้ mixin ข้างบนเรียกได้ |
+| `mixin/EndPortalBlockMixin` | บังคับ End portal ในโลกหลัก |
+| `mixin/ServerExplosionMixin` | ระเบิดไม่ทำลายบล็อกใน lobby |
+| `mixin/FarmlandTrampleMixin` | กันเหยียบฟาร์มแลนด์ |
+| `mixin/FlyingKickNoticeMixin` | แจ้งเตือนตอนผู้เล่นถูกเตะ (Discord) |
+
+### มีเฉพาะ openworld (3 ไฟล์)
+
+| ไฟล์ | ทำอะไร |
+|---|---|
+| `mixin/CombatPortalEscapeMixin` | ผ่านประตูระหว่างต่อสู้ไม่นับเป็นหนี |
+| `mixin/PlayerListFullRelayMixin` | คนที่ 11+ เข้าคิวแทนการถูกปฏิเสธ |
+| `mixin/SleepNoSkipMixin` | นอนแล้วไม่ข้ามคืน |
+
+### ไฟล์ Mixin ที่มีทั้งสองฝั่ง
+
+`InfestedSpawnCapMixin` และ mixin ชุดอื่น ๆ รวม 25 ไฟล์ — ใช้ร่วมกัน (32 − 7 = 25 ฝั่ง main, 28 − 3 = 25 ฝั่ง openworld)
+
+## C. Config key ที่ต่างกัน (157 vs 128)
+
+**มีเฉพาะ main** (7 + 26 คีย์ Discord):
+
+| key | ระบบ |
+|---|---|
+| `cellSize` | ขนาดช่องเขตที่ดิน |
+| `freeCellsPerPlayer` | ช่องฟรีต่อผู้เล่น |
+| `maxCellsPerPlayer` | เพดานช่องต่อผู้เล่น |
+| `claimRideGuard` | กันพาหนะในเขต |
+| `claimRideGuardMessage` | ข้อความแจ้งพาหนะ |
+| `claimRideSweepSeconds` | รอบตรวจพาหนะ |
+| `zoneAnnouncements` | ประกาศเจ้าของเขต |
+
+คีย์ Discord ทั้งหมด (26 key) มีเฉพาะ main — openworld retire ออกจาก `timesmp.properties` ตั้งแต่โหลด
+(คีย์เดิมในไฟล์ของเจ้าของจะถูกลบอัตโนมัติ):
+
+```
+discordEnabled discordBotToken discordGuildId discordChatChannelId
+discordOrderChannelId discordAuctionChannelId discordAnticheatChannelId
+discordCommandChannelIds discordBridgeGameToDiscord discordBridgeDiscordToGame
+discordMessageMaxLength discordQueueCapacity discordStatusOnWeb discordSkinEnabled
+discordPlayerLinks discordSkinRoleIds discordSkinCooldownSeconds discordSkinMaxBytes
+discordSkinAllowedHosts discordWebhookChat discordWebhookNamePrefix
+discordRepostAsPlayer discordChatPrivateWhenOffline discordChatCleanupSeconds
+discordOfflineHideRole discordImageChannelId
+```
+
+**มีเฉพาะ openworld** (4):
+
+| key | ระบบ |
+|---|---|
+| `loginQueueEnabled` | เปิดคิว |
+| `loginQueueMaxPlayers` | เพดานผู้เล่นก่อนเข้าคิว |
+| `loginQueueNoticeSeconds` | รอบแจ้งเตือนในคิว |
+| `loginQueueWaitMinutes` | เวลารอสูงสุด |
+
+## D. ความต่างเชิงพฤติกรรมที่ไม่ได้อยู่ในโค้ด
+
+| เรื่อง | main | openworld |
+|---|---|---|
+| ไฟล์ที่ปล่อย | `timesmp.jar` (รีลีส `latest`) | `timesmp-openworld.jar` (รีลีส `openworld-latest`) |
+| CI | `Build` | `Build Open World` |
+| โลก `find` | มี (โหลดโดย `setup.sh`) | ไม่มี |
+| จุดตายล่าสุด | `/d` รายงานพิกัด + แจ้งพิกัดในแชตตอนตาย | ไม่มี `/d` และไม่แจ้งพิกัดตอนตาย |
+| คนที่ 11+ | ถูกปฏิเสธ (`server_full`) | เข้าคิว |
+| นอน | ข้ามคืนแบบ vanilla | ไม่ข้าม |
+| pregen | `/pregen` ในม็อด | ม็อด `twg` เป็นเจ้าของ (`/twg pregen info`) |
+| ติดตั้งบนเครื่องนี้ | ใช่ | **ห้าม** |
+
+## E. กติกาการแก้โค้ดข้ามแบรนด์
+
+1. เริ่มที่ `main` เสมอ ถ้าเป็นระบบที่มีทั้งสองฝั่ง
+2. commit ฝั่งหนึ่งแล้ว `git cherry-pick` ไปอีกฝั่ง — เลือกฝั่งที่ conflict น้อยกว่า
+3. `SYSTEMS.md` ต้องเหมือนกันทั้งสองแบรนด์ ตรวจด้วย:
+   ```bash
+   git diff --stat main timesmp-openworld -- SYSTEMS.md   # ต้องว่าง
+   ```
+4. ถ้าไฟล์มีเฉพาะ main อย่า cherry-pick ไฟล์นั้นไป openworld — จะได้คลาสที่อ้าง `RegionManager` ซึ่งไม่มีอยู่จริง
+5. รันเทสต์ทั้งสองฝั่งก่อน push เสมอ:
+   ```bash
+   JAVA_HOME=/var/lib/tmos/tmsystem/work/.jdks/jdk-25.0.5.1+2 ./gradlew --offline cleanTest test build
+   ```
+
+## วิธีวัดซ้ำ
+
+คำสั่งทั้งหมดในไฟล์นี้รันจากรากรีโป และไม่ต้องใช้เครือข่าย
+
+```bash
+# 1) ขนาด — ไฟล์, เทสต์, mixin, @Test
+for b in main timesmp-openworld; do
+  echo "$b java=$(git ls-tree -r --name-only $b | grep -c '^src/main/java/.*\.java$') \
+testFiles=$(git ls-tree -r --name-only $b | grep -c '^src/test/java/.*\.java$') \
+mixin=$(git ls-tree -r --name-only $b | grep -c 'src/main/java/.*/mixin/.*\.java$') \
+tests=$(git grep -h -cE '@Test' $b -- 'src/test/java/**/*.java' | awk '{s+=$1} END {print s+0}')"
+done
+
+# 2) literal ทั้งหมด
+for b in main timesmp-openworld; do
+  echo "$b literals=$(git grep -hoE 'literal\("[a-z0-9_-]+"\)' $b -- 'src/main/java/**' | sed 's/literal("//;s/")//' | sort -u | wc -l)"
+done
+
+# 3) config key
+for b in main timesmp-openworld; do
+  echo "$b keys=$(git show $b:src/main/java/studio/timeandtime/claimmap/ClaimMapConfig.java \
+    | grep -oE '^\s+public (boolean|int|long|String|double) [a-zA-Z0-9_]+' | awk '{print $NF}' | sort -u | wc -l)"
+done
+```
+
+ภาพ ณ commit: main `c07ab66` · openworld `287e5d4`
