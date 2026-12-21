@@ -389,7 +389,6 @@ public class ClaimMap implements ModInitializer {
 				});
 
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(srv -> {
-			studio.timeandtime.claimmap.world.PregenManager.instance().tick(srv);
 			if (teleports != null) teleports.tick(srv);
 			if (lobbyDecorationGuard != null) lobbyDecorationGuard.tick(srv);
 			if (tabListManager != null) tabListManager.tick(srv);

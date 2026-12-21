@@ -319,51 +319,6 @@ public final class ClaimCommands {
 					.then(Commands.literal("reload").requires(src -> src.permissions().hasPermission(Permissions.COMMANDS_ADMIN))
 							.executes(ctx -> runReload(ctx.getSource()))));
 
-			// --- TimeSMP Pregen System (/pregen) [Square only + Auto-Skip Option B] ---
-			dispatcher.register(Commands.literal("pregen")
-					.requires(src -> src.permissions().hasPermission(Permissions.COMMANDS_ADMIN))
-					.executes(ctx -> {
-						studio.timeandtime.claimmap.world.PregenManager.instance().showStatus(null, ctx.getSource());
-						return 1;
-					})
-					.then(Commands.literal("start")
-							.then(Commands.argument("world", StringArgumentType.word())
-									.then(Commands.argument("radius", com.mojang.brigadier.arguments.IntegerArgumentType.integer(16, 50000))
-											.executes(ctx -> startPregen(ctx, "overworld")))
-									.then(Commands.literal("nether")
-											.then(Commands.argument("radius", com.mojang.brigadier.arguments.IntegerArgumentType.integer(16, 50000))
-													.executes(ctx -> startPregen(ctx, "nether"))))
-									.then(Commands.literal("end")
-											.then(Commands.argument("radius", com.mojang.brigadier.arguments.IntegerArgumentType.integer(16, 50000))
-													.executes(ctx -> startPregen(ctx, "end"))))
-									.then(Commands.literal("all")
-											.then(Commands.argument("radius", com.mojang.brigadier.arguments.IntegerArgumentType.integer(16, 50000))
-													.executes(ctx -> {
-														startPregen(ctx, "overworld");
-														startPregen(ctx, "nether");
-														startPregen(ctx, "end");
-														return 1;
-													})))))
-					.then(Commands.literal("status")
-							.executes(ctx -> {
-								studio.timeandtime.claimmap.world.PregenManager.instance().showStatus(null, ctx.getSource());
-								return 1;
-							})
-							.then(Commands.argument("world", StringArgumentType.word())
-									.executes(ctx -> {
-										studio.timeandtime.claimmap.world.PregenManager.instance().showStatus(StringArgumentType.getString(ctx, "world"), ctx.getSource());
-										return 1;
-									})))
-					.then(Commands.literal("pause")
-							.then(Commands.argument("world", StringArgumentType.word())
-									.executes(ctx -> studio.timeandtime.claimmap.world.PregenManager.instance().pauseTask(StringArgumentType.getString(ctx, "world"), ctx.getSource()) ? 1 : 0)))
-					.then(Commands.literal("resume")
-							.then(Commands.argument("world", StringArgumentType.word())
-									.executes(ctx -> studio.timeandtime.claimmap.world.PregenManager.instance().resumeTask(StringArgumentType.getString(ctx, "world"), ctx.getSource()) ? 1 : 0)))
-					.then(Commands.literal("cancel")
-							.then(Commands.argument("world", StringArgumentType.word())
-									.executes(ctx -> studio.timeandtime.claimmap.world.PregenManager.instance().cancelTask(StringArgumentType.getString(ctx, "world"), ctx.getSource()) ? 1 : 0))));
-
 			// --- TimeSMP TWhite System (/twhite add <username>) ---
 			studio.timeandtime.claimmap.TWhiteCommand.register(dispatcher);
 
@@ -1331,23 +1286,5 @@ public final class ClaimCommands {
 		if (player == null) return 0;
 		teleports.cancel(player);
 		return 1;
-	}
-
-	/**
-	 * Queues one pregen target for {@code /pregen start <world> [nether|end|all] <radius>}.
-	 * {@code kind} is {@code overworld}, {@code nether} or {@code end}; the world
-	 * name is resolved together with it so a managed world's own Nether/End can
-	 * be pregenerated as its own task.
-	 */
-	private static int startPregen(
-			com.mojang.brigadier.context.CommandContext<CommandSourceStack> ctx, String kind) {
-		String base = StringArgumentType.getString(ctx, "world");
-		int radius = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "radius");
-		ServerPlayer player = ctx.getSource().getPlayer();
-		int cx = player != null ? player.getBlockX() : 0;
-		int cz = player != null ? player.getBlockZ() : 0;
-		String spec = studio.timeandtime.claimmap.world.PregenManager.dimensionSpec(base, kind);
-		return studio.timeandtime.claimmap.world.PregenManager.instance()
-				.startTask(spec, cx, cz, radius, ctx.getSource()) ? 1 : 0;
 	}
 }

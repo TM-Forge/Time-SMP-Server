@@ -428,8 +428,6 @@ public final class StatusHttpServer {
 					sendCsv(exchange, "timesmp-ledger-" + safeSalesRange(query.get("range")) + ".csv",
 							ledger.csv(query));
 				}
-				case "/api/pregen" -> send(exchange, 200, JSON,
-						studio.timeandtime.claimmap.world.PregenManager.instance().statusJson());
 				case "/api/events" -> {
 					var ev = studio.timeandtime.claimmap.ClaimMap.events();
 					if (ev == null) { send(exchange, 503, TEXT, "events api disabled"); break; }
@@ -806,7 +804,6 @@ public final class StatusHttpServer {
 				|| path.startsWith("/api/income")
 				|| path.startsWith("/api/ledger")
 				|| path.equals("/api/fees") || path.equals("/api/fees.csv")
-				|| path.equals("/api/pregen")
 				|| path.equals("/api/events") || path.equals("/api/events.csv")
 				|| path.equals("/api/playtime") || path.equals("/api/playtime.csv")
 				|| path.startsWith("/api/purchases")
