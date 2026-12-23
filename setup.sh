@@ -39,8 +39,8 @@ set -euo pipefail
 MC_VERSION="${MC_VERSION:-26.3}"
 REPO="${REPO:-TMOS-Ecosystem/Time-SMP-Server}"
 # Every TMOS-Ecosystem repo publishes one release: tag "latest", title
-# "Latest build", never a pre-release. The legacy TimeAndTimeStudio/Mod
-# repo keeps its own releases untouched.
+# "Latest build", never a pre-release. (The legacy TimeAndTimeStudio/Mod
+# repo no longer exists - nothing is fetched from it.)
 MOD_TAG="${MOD_TAG:-latest}"
 MOD_ASSET="${MOD_ASSET:-timesmp-openworld.jar}"
 MOD_URL="${MOD_URL:-https://github.com/${REPO}/releases/download/${MOD_TAG}/${MOD_ASSET}}"
