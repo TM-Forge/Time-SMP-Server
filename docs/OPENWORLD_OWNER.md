@@ -10,8 +10,7 @@
 ## 1. ติดตั้งครั้งแรก
 
 ```bash
-git clone https://github.com/TimeAndTimeStudio/Mod && cd Mod
-git checkout timesmp-openworld
+git clone https://github.com/TMOS-Ecosystem/Time-SMP-Server && cd Time-SMP-Server
 ./setup.sh                 # ติดตั้งที่ $HOME/mcserver-openworld
 # หรือ
 ./setup.sh /srv/mcow       # กำหนดโฟลเดอร์เอง
@@ -102,7 +101,7 @@ itemClearWarnings=60,30,10,5
 
 ```properties
 statusModUpdateEnabled=true
-statusModUpdateUrl=https://github.com/TimeAndTimeStudio/Mod/releases/download/openworld-latest/timesmp-openworld.jar
+statusModUpdateUrl=https://github.com/TMOS-Ecosystem/Time-SMP-Server/releases/download/latest/timesmp-openworld.jar
 ```
 
 ---

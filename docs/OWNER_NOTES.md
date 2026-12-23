@@ -34,7 +34,7 @@
 - **ไม่มีเว็บเซิร์ฟเวอร์ในม็อดแล้ว:** พอร์ต 8085 และโค้ด HTTP API ถูกถอดออกจากโปรเจกต์ทั้งหมด การจัดการทุกอย่างทำผ่าน In-Game Custom Chest GUI 100%
 - **การส่งมอบ Resource Pack:** ไฟล์ `resourcepack.zip` ถูกเผยแพร่เป็น asset ของ GitHub Release `latest` และไคลเอนต์ดาวน์โหลดผ่าน HTTPS โดยตรงจาก `server.properties`:
   ```properties
-  resource-pack=https://github.com/TimeAndTimeStudio/Mod/releases/latest/download/resourcepack.zip
+  resource-pack=https://github.com/TMOS-Ecosystem/Time-SMP-Server/releases/latest/download/resourcepack.zip
   resource-pack-sha1=<sha1 ของไฟล์>
   ```
   `setup.sh` ดาวน์โหลดไฟล์และคำนวณ `resource-pack-sha1` ให้อัตโนมัติ

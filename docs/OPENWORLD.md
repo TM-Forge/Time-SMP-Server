@@ -129,7 +129,7 @@ autoRestartWarnSeconds=60
 **สำหรับแบรนด์นี้ต้องแก้ให้ชี้ที่:**
 
 ```properties
-statusModUpdateUrl=https://github.com/TimeAndTimeStudio/Mod/releases/download/openworld-latest/timesmp-openworld.jar
+statusModUpdateUrl=https://github.com/TMOS-Ecosystem/Time-SMP-Server/releases/download/latest/timesmp-openworld.jar
 ```
 
 หรือติดตั้งใหม่ทั้งชุดด้วย `./setup.sh` ซึ่งดึงไฟล์ที่ถูกต้องให้เอง

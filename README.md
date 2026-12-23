@@ -91,8 +91,7 @@ JAVA_HOME=/path/to/jdk-25 ./gradlew build
 ## 5. ติดตั้งเซิร์ฟเวอร์
 
 ```bash
-git clone https://github.com/TimeAndTimeStudio/Mod && cd Mod
-git checkout timesmp-openworld
+git clone https://github.com/TMOS-Ecosystem/Time-SMP-Server && cd Time-SMP-Server
 ./setup.sh                 # ติดตั้งที่ $HOME/mcserver-openworld
 ```
 

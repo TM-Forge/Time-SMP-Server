@@ -48,7 +48,7 @@ flowchart TD
 
 ---
 
-## 3. ส่วนที่ 2: ฝั่ง PC Client Mod (`src/client` ใน `TimeAndTimeStudio/Mod`)
+## 3. ส่วนที่ 2: ฝั่ง PC Client Mod (`src/client` ใน `TMOS-Ecosystem/Time-SMP-Client`)
 
 ใช้ `splitEnvironmentSourceSets()` ที่มีอยู่แล้วใน `build.gradle` ของ repo `Mod` (ไม่กระทบการรันฝั่ง Server):
 

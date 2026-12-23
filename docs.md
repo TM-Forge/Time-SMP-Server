@@ -148,7 +148,7 @@ statusWebPort=8010
 ตั้งค่า:
 ```properties
 statusModUpdateEnabled=true
-statusModUpdateUrl=https://github.com/TimeAndTimeStudio/Mod/releases/download/latest/timesmp.jar
+statusModUpdateUrl=https://github.com/TMOS-Ecosystem/Time-SMP-Server/releases/download/latest/timesmp-openworld.jar
 statusModUpdateTimeoutSeconds=60
 ```
 > รองรับ `https://` หรือ `file:/path` — บนเซิร์ฟเวอร์นี้ใช้ `file:/home/server/mod-src/build/libs/timesmp.jar`
