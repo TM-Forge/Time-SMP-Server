@@ -174,8 +174,8 @@ view distance ที่มีผลจริงจะถูกจำกัดต
 ./gradlew build             # build/libs/timesmp.jar
 ```
 
-CI: `.github/workflows/openworld.yml` ทำงานเมื่อ push เข้า `timesmp-openworld`
-และเผยแพร่ `timesmp-openworld.jar` ไปที่ release `openworld-latest`
+CI: `.github/workflows/openworld.yml` ทำงานเมื่อ push เข้า `main`
+และเผยแพร่ `timesmp-openworld.jar` ไปที่ release `latest` (ชื่อ "Latest build")
 
 ไฟล์ที่ควรรู้:
 

@@ -69,12 +69,11 @@ loginQueueWaitMinutes=30
 ## 4. บิลด์
 
 CI แยกของแบรนด์นี้: [`.github/workflows/openworld.yml`](.github/workflows/openworld.yml)
-ทำงานเมื่อ push เข้า `timesmp-openworld` เท่านั้น
+ทำงานเมื่อ push เข้า `main`
 
 - รัน `./gradlew test` แล้ว build 26.3
-- เผยแพร่เป็น release **`openworld-latest`** (prerelease) ชื่อ asset
-  **`timesmp-openworld.jar`**
-- release `latest` ของแบรนด์หลักไม่ถูกแตะ
+- เผยแพร่เป็น release **`latest`** ชื่อ **"Latest build"** (ไม่ใช่ prerelease)
+  ชื่อ asset **`timesmp-openworld.jar`**
 
 บิลด์ในเครื่อง:
 
@@ -98,8 +97,10 @@ git clone https://github.com/TMOS-Ecosystem/Time-SMP-Server && cd Time-SMP-Serve
 `setup.sh` จัดการให้:
 
 - Fabric server + Fabric API (ดึงเวอร์ชันล่าสุดที่เข้ากัน)
-- ม็อด `timesmp-openworld.jar` จาก release `openworld-latest`
-- lithostitched + tectonic และ modo.zip (ม็อดประสิทธิภาพ)
+- ม็อด pregen build (`timesmp-openworld.jar`) จาก release `latest` ของ
+  [`Time-SMP-Pre-Generation`](https://github.com/TMOS-Ecosystem/Time-SMP-Pre-Generation)
+  (mod id เดียวกับแบรนด์นี้และมีครบทุกฟีเจอร์ + ระบบ pregen)
+- `twg.jar` (Time WorldGen — ทำ worldgen แทน lithostitched + tectonic)
 - โลก `worlds/lobby` พร้อมล้างข้อมูลผู้เล่นเดิม
 - `world/world.json` = survival + random spawn 2500
 - `server.properties` สำหรับเปิดสาธารณะ (25 ช่อง, view 8, simulation 5)

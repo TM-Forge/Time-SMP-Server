@@ -10,9 +10,12 @@
 # What it installs:
 #   - Official Fabric loader/server jar        (meta.fabricmc.net)
 #   - Fabric API                               (Modrinth)
-#   - Time SMP Open World mod                  (release tag below)
-#   - World generation mods (lithostitched + tectonic)
-#   - Time WorldGen mod (twg.jar, from the World-Generation repo)
+#   - Time SMP mod, pregen build (release tag below) - same mod id
+#     `timesmp` as the open world build, and a strict superset of it
+#     (server features + PregenManager/TwgWorldInfo), so one jar is all
+#     the server needs
+#   - Time WorldGen mod (twg.jar, from the World-Generation repo) -
+#     does world generation, replacing lithostitched + tectonic
 #   - Performance mods (lithium, c2me, ferritecore, ResourcefulConfig, ...)
 #     bundled inside timesmp.jar, so mods/ holds no second copy
 #   - The lobby world (world-lobby-2026-11-17.zip), embedded inside
@@ -37,7 +40,10 @@
 set -euo pipefail
 
 MC_VERSION="${MC_VERSION:-26.3}"
-REPO="${REPO:-TMOS-Ecosystem/Time-SMP-Server}"
+# The mod jar comes from the Pre-Generation repo: its build carries the
+# same mod id `timesmp` plus the pregen features (a strict superset of
+# the open world build), so one jar gives the server everything.
+REPO="${REPO:-TMOS-Ecosystem/Time-SMP-Pre-Generation}"
 # Every TMOS-Ecosystem repo publishes one release: tag "latest", title
 # "Latest build", never a pre-release. (The legacy TimeAndTimeStudio/Mod
 # repo no longer exists - nothing is fetched from it.)
@@ -178,38 +184,33 @@ log "downloading Fabric API"
 curl -fL -o mods/fabric-api.jar "$FABRIC_API_URL"
 
 # ---------------------------------------------------------------------------
-# 3) Time SMP Open World mod (its own release tag)
+# 3) Time SMP mod (pregen build - includes every server feature)
 # ---------------------------------------------------------------------------
-log "downloading Time SMP Open World mod ($MOD_ASSET from tag $MOD_TAG)"
+log "downloading Time SMP mod (pregen build: $MOD_ASSET from tag $MOD_TAG)"
 curl -fL -o mods/timesmp.jar "$MOD_URL" \
-  || die "could not download $MOD_URL (is the openworld release published yet?)"
+  || die "could not download $MOD_URL (is the 'Latest build' release published yet?)"
 # The release must carry the open world jar, not the claim build.
 if unzip -p mods/timesmp.jar fabric.mod.json 2>/dev/null | grep -qi "claim"; then
   log "note: mod description still mentions claims; this branch removed them (harmless)"
 fi
 
 # ---------------------------------------------------------------------------
-# 4) World generation mods (published for 26.3 only)
+# 4) Time WorldGen mod (published for 26.3 only)
 #
-# Performance mods (lithium, c2me, ferritecore, ResourcefulConfig, ...) are
+# twg does world generation, so lithostitched + tectonic are no longer
+# downloaded. Performance mods (lithium, c2me, ferritecore, ...) are
 # Jar-in-Jar inside timesmp.jar, so mods/ never needs a second copy.
 # ---------------------------------------------------------------------------
-WORLDGEN_RELEASE="${WORLDGEN_RELEASE:-latest}"
 if [ "$MC_VERSION" = "26.3" ]; then
-  log "downloading world generation mods (lithostitched + tectonic)"
-  curl -fL -o mods/lithostitched-2.0.6-fabric-26.3.jar \
-    "https://github.com/${REPO}/releases/download/${WORLDGEN_RELEASE}/lithostitched-2.0.6-fabric-26.3.jar"
-  curl -fL -o mods/tectonic-3.0.32-fabric-26.3.jar \
-    "https://github.com/${REPO}/releases/download/${WORLDGEN_RELEASE}/tectonic-3.0.32-fabric-26.3.jar"
-  # Time WorldGen (twg) - published by the World-Generation repo's
-  # "latest" release, so it uses its own repo instead of $REPO.
+  # Published by the World-Generation repo's "latest" release, so it
+  # uses its own repo instead of $REPO.
   TWG_REPO="${TWG_REPO:-TMOS-Ecosystem/Time-SMP-World-Generation}"
   TWG_URL="${TWG_URL:-https://github.com/${TWG_REPO}/releases/download/latest/twg.jar}"
   log "downloading Time WorldGen mod (twg.jar)"
   curl -fL -o mods/twg.jar "$TWG_URL" \
     || die "could not download $TWG_URL (is the World-Generation 'Latest build' release published yet?)"
 else
-  log "skipping world generation mods (published for 26.3 only)"
+  log "skipping Time WorldGen mod (published for 26.3 only)"
 fi
 
 # ---------------------------------------------------------------------------

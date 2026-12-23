@@ -26,14 +26,14 @@ git clone https://github.com/TMOS-Ecosystem/Time-SMP-Server && cd Time-SMP-Serve
 | `SIM_DISTANCE` | `5` | ระยะจำลอง (chunk) |
 | `SERVER_DIR` | `$HOME/mcserver-openworld` | โฟลเดอร์ติดตั้ง |
 | `FORCE` | `0` | `1` = เขียนทับของเดิม |
-| `MOD_URL` | release `openworld-latest` | แหล่งไฟล์ม็อด |
+| `MOD_URL` | release `latest` ของ Time-SMP-Pre-Generation | แหล่งไฟล์ม็อด |
 
 `setup.sh` จะติดตั้งให้:
 
 - Fabric server + Fabric API
-- ม็อด Time SMP Open World (`timesmp-openworld.jar`)
-- lithostitched + tectonic (สร้างโลก) และ modo.zip (ม็อดประสิทธิภาพ)
-- โลก `worlds/lobby` จาก `world-lobby-2026-11-17.zip`
+- ม็อด pregen build (`timesmp-openworld.jar`) — ครบทุกฟีเจอร์ของแบรนด์นี้ + ระบบ pregen
+- `twg.jar` (สร้างโลก — แทน lithostitched + tectonic)
+- โลก `worlds/lobby` (แตกจาก zip ที่ฝังอยู่ใน jar)
 - `world/world.json` = survival + random spawn 2500
 - `server.properties` สำหรับเปิดสาธารณะ
 - `run.sh` / `stop.sh` (tmux session `mcow`)
@@ -232,7 +232,7 @@ tar czf backup-$(date +%F).tar.gz world worlds config mods server.properties
 
 ## 10. อัปเดตเวอร์ชันม็อด
 
-1. push เข้า `timesmp-openworld` → CI build → release `openworld-latest`
+1. push เข้า `main` → CI build → release `latest` (ชื่อ "Latest build")
 2. กด "อัปเดตม็อด" ที่หน้า `/integrations` (ตั้ง `statusModUpdateUrl` ให้ชี้แบรนด์นี้)
 3. รีสตาร์ทเซิร์ฟเวอร์ (`stop` ในคอนโซล)
 
