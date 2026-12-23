@@ -38,9 +38,10 @@ set -euo pipefail
 
 MC_VERSION="${MC_VERSION:-26.3}"
 REPO="${REPO:-TMOS-Ecosystem/Time-SMP-Server}"
-# This repo's release tag; the main brand's "latest" release stays on the
-# legacy TimeAndTimeStudio/Mod repo.
-MOD_TAG="${MOD_TAG:-openworld-latest}"
+# Every TMOS-Ecosystem repo publishes one release: tag "latest", title
+# "Latest build", never a pre-release. The legacy TimeAndTimeStudio/Mod
+# repo keeps its own releases untouched.
+MOD_TAG="${MOD_TAG:-latest}"
 MOD_ASSET="${MOD_ASSET:-timesmp-openworld.jar}"
 MOD_URL="${MOD_URL:-https://github.com/${REPO}/releases/download/${MOD_TAG}/${MOD_ASSET}}"
 SERVER_DIR="${1:-$HOME/mcserver-openworld}"
@@ -193,7 +194,7 @@ fi
 # Performance mods (lithium, c2me, ferritecore, ResourcefulConfig, ...) are
 # Jar-in-Jar inside timesmp.jar, so mods/ never needs a second copy.
 # ---------------------------------------------------------------------------
-WORLDGEN_RELEASE="${WORLDGEN_RELEASE:-openworld-latest}"
+WORLDGEN_RELEASE="${WORLDGEN_RELEASE:-latest}"
 if [ "$MC_VERSION" = "26.3" ]; then
   log "downloading world generation mods (lithostitched + tectonic)"
   curl -fL -o mods/lithostitched-2.0.6-fabric-26.3.jar \
