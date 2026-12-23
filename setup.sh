@@ -12,6 +12,7 @@
 #   - Fabric API                               (Modrinth)
 #   - Time SMP Open World mod                  (release tag below)
 #   - World generation mods (lithostitched + tectonic)
+#   - Time WorldGen mod (twg.jar, from the World-Generation repo)
 #   - Performance mods (lithium, c2me, ferritecore, ResourcefulConfig, ...)
 #     bundled inside timesmp.jar, so mods/ holds no second copy
 #   - The lobby world (world-lobby-2026-11-17.zip), embedded inside
@@ -36,9 +37,9 @@
 set -euo pipefail
 
 MC_VERSION="${MC_VERSION:-26.3}"
-REPO="${REPO:-TimeAndTimeStudio/Mod}"
-# Separate release tag so the open world jar never overwrites the main
-# "latest" release the live server pulls from.
+REPO="${REPO:-TMOS-Ecosystem/Time-SMP-Server}"
+# This repo's release tag; the main brand's "latest" release stays on the
+# legacy TimeAndTimeStudio/Mod repo.
 MOD_TAG="${MOD_TAG:-openworld-latest}"
 MOD_ASSET="${MOD_ASSET:-timesmp-openworld.jar}"
 MOD_URL="${MOD_URL:-https://github.com/${REPO}/releases/download/${MOD_TAG}/${MOD_ASSET}}"
@@ -192,13 +193,20 @@ fi
 # Performance mods (lithium, c2me, ferritecore, ResourcefulConfig, ...) are
 # Jar-in-Jar inside timesmp.jar, so mods/ never needs a second copy.
 # ---------------------------------------------------------------------------
-WORLDGEN_RELEASE="${WORLDGEN_RELEASE:-mod_26.3}"
+WORLDGEN_RELEASE="${WORLDGEN_RELEASE:-openworld-latest}"
 if [ "$MC_VERSION" = "26.3" ]; then
   log "downloading world generation mods (lithostitched + tectonic)"
   curl -fL -o mods/lithostitched-2.0.6-fabric-26.3.jar \
     "https://github.com/${REPO}/releases/download/${WORLDGEN_RELEASE}/lithostitched-2.0.6-fabric-26.3.jar"
   curl -fL -o mods/tectonic-3.0.32-fabric-26.3.jar \
     "https://github.com/${REPO}/releases/download/${WORLDGEN_RELEASE}/tectonic-3.0.32-fabric-26.3.jar"
+  # Time WorldGen (twg) - published by the World-Generation repo's
+  # "latest" release, so it uses its own repo instead of $REPO.
+  TWG_REPO="${TWG_REPO:-TMOS-Ecosystem/Time-SMP-World-Generation}"
+  TWG_URL="${TWG_URL:-https://github.com/${TWG_REPO}/releases/download/latest/twg.jar}"
+  log "downloading Time WorldGen mod (twg.jar)"
+  curl -fL -o mods/twg.jar "$TWG_URL" \
+    || die "could not download $TWG_URL (is the World-Generation 'Latest build' release published yet?)"
 else
   log "skipping world generation mods (published for 26.3 only)"
 fi
