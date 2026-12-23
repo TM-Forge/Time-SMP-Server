@@ -97,9 +97,10 @@ git clone https://github.com/TMOS-Ecosystem/Time-SMP-Server && cd Time-SMP-Serve
 `setup.sh` จัดการให้:
 
 - Fabric server + Fabric API (ดึงเวอร์ชันล่าสุดที่เข้ากัน)
-- ม็อด pregen build (`timesmp-openworld.jar`) จาก release `latest` ของ
+- ม็อด `timesmp-openworld.jar` จาก release `latest` ของ repo นี้
+- ม็อด pregen (`timesmp-pregen.jar`) จาก release `latest` ของ
   [`Time-SMP-Pre-Generation`](https://github.com/TMOS-Ecosystem/Time-SMP-Pre-Generation)
-  (mod id เดียวกับแบรนด์นี้และมีครบทุกฟีเจอร์ + ระบบ pregen)
+  (mod id ต่างกัน — ติดตั้งคู่กันได้ใน `mods/` เดียวกัน)
 - `twg.jar` (Time WorldGen — ทำ worldgen แทน lithostitched + tectonic)
 - โลก `worlds/lobby` พร้อมล้างข้อมูลผู้เล่นเดิม
 - `world/world.json` = survival + random spawn 2500

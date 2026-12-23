@@ -10,10 +10,10 @@
 # What it installs:
 #   - Official Fabric loader/server jar        (meta.fabricmc.net)
 #   - Fabric API                               (Modrinth)
-#   - Time SMP mod, pregen build (release tag below) - same mod id
-#     `timesmp` as the open world build, and a strict superset of it
-#     (server features + PregenManager/TwgWorldInfo), so one jar is all
-#     the server needs
+#   - Time SMP mod (timesmp-openworld.jar, release tag below)
+#   - Time SMP Pre-Generation mod (timesmp-pregen.jar) - own mod id
+#     `timesmp-pregen`, so it installs next to timesmp.jar without a
+#     duplicate-id clash
 #   - Time WorldGen mod (twg.jar, from the World-Generation repo) -
 #     does world generation, replacing lithostitched + tectonic
 #   - Performance mods (lithium, c2me, ferritecore, ResourcefulConfig, ...)
@@ -40,15 +40,14 @@
 set -euo pipefail
 
 MC_VERSION="${MC_VERSION:-26.3}"
-# The mod jar comes from the Pre-Generation repo: its build carries the
-# same mod id `timesmp` plus the pregen features (a strict superset of
-# the open world build), so one jar gives the server everything.
-REPO="${REPO:-TMOS-Ecosystem/Time-SMP-Pre-Generation}"
+# The timesmp mod jar comes from this repo's own release; the pregen mod
+# has its own repo (see section 4).
+REPO="${REPO:-TMOS-Ecosystem/Time-SMP-Server}"
 # Every TMOS-Ecosystem repo publishes one release: tag "latest", title
 # "Latest build", never a pre-release. (The legacy TimeAndTimeStudio/Mod
 # repo no longer exists - nothing is fetched from it.)
 MOD_TAG="${MOD_TAG:-latest}"
-MOD_ASSET="${MOD_ASSET:-timesmp-pregen.jar}"
+MOD_ASSET="${MOD_ASSET:-timesmp-openworld.jar}"
 MOD_URL="${MOD_URL:-https://github.com/${REPO}/releases/download/${MOD_TAG}/${MOD_ASSET}}"
 SERVER_DIR="${1:-$HOME/mcserver-openworld}"
 MAX_PLAYERS="${MAX_PLAYERS:-25}"
@@ -184,9 +183,9 @@ log "downloading Fabric API"
 curl -fL -o mods/fabric-api.jar "$FABRIC_API_URL"
 
 # ---------------------------------------------------------------------------
-# 3) Time SMP mod (pregen build - includes every server feature)
+# 3) Time SMP mod (the server brand's own build)
 # ---------------------------------------------------------------------------
-log "downloading Time SMP mod (pregen build: $MOD_ASSET from tag $MOD_TAG)"
+log "downloading Time SMP mod ($MOD_ASSET from tag $MOD_TAG)"
 curl -fL -o mods/timesmp.jar "$MOD_URL" \
   || die "could not download $MOD_URL (is the 'Latest build' release published yet?)"
 # The release must carry the open world jar, not the claim build.
@@ -195,7 +194,7 @@ if unzip -p mods/timesmp.jar fabric.mod.json 2>/dev/null | grep -qi "claim"; the
 fi
 
 # ---------------------------------------------------------------------------
-# 4) Time WorldGen mod (published for 26.3 only)
+# 4) Time WorldGen + Pre-Generation mods (published for 26.3 only)
 #
 # twg does world generation, so lithostitched + tectonic are no longer
 # downloaded. Performance mods (lithium, c2me, ferritecore, ...) are
@@ -209,8 +208,15 @@ if [ "$MC_VERSION" = "26.3" ]; then
   log "downloading Time WorldGen mod (twg.jar)"
   curl -fL -o mods/twg.jar "$TWG_URL" \
     || die "could not download $TWG_URL (is the World-Generation 'Latest build' release published yet?)"
+  # The standalone pregen mod: own repo, own mod id (timesmp-pregen), so
+  # it coexists with mods/timesmp.jar instead of replacing it.
+  PREGEN_REPO="${PREGEN_REPO:-TMOS-Ecosystem/Time-SMP-Pre-Generation}"
+  PREGEN_URL="${PREGEN_URL:-https://github.com/${PREGEN_REPO}/releases/download/latest/timesmp-pregen.jar}"
+  log "downloading Time SMP Pre-Generation mod (timesmp-pregen.jar)"
+  curl -fL -o mods/timesmp-pregen.jar "$PREGEN_URL" \
+    || die "could not download $PREGEN_URL (is the Pre-Generation 'Latest build' release published yet?)"
 else
-  log "skipping Time WorldGen mod (published for 26.3 only)"
+  log "skipping Time WorldGen and Pre-Generation mods (published for 26.3 only)"
 fi
 
 # ---------------------------------------------------------------------------

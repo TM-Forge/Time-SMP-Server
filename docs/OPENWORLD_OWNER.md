@@ -31,7 +31,7 @@ git clone https://github.com/TMOS-Ecosystem/Time-SMP-Server && cd Time-SMP-Serve
 `setup.sh` จะติดตั้งให้:
 
 - Fabric server + Fabric API
-- ม็อด pregen build (`timesmp-openworld.jar`) — ครบทุกฟีเจอร์ของแบรนด์นี้ + ระบบ pregen
+- ม็อด Time SMP (`timesmp-openworld.jar`) + ม็อด pregen (`timesmp-pregen.jar` — id ต่างกัน ติดตั้งคู่กันได้)
 - `twg.jar` (สร้างโลก — แทน lithostitched + tectonic)
 - โลก `worlds/lobby` (แตกจาก zip ที่ฝังอยู่ใน jar)
 - `world/world.json` = survival + random spawn 2500
