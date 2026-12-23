@@ -207,7 +207,13 @@ public final class ClaimMapConfig {
 
 	/** Send resource pack push packet to connecting players automatically. */
 	public boolean resourcePackAutoPush = true;
-	public String resourcePackUrl = "https://github.com/TMOS-Ecosystem/Time-SMP-Server/releases/download/latest/resourcepack.zip";
+	/**
+	 * Where clients fetch the pack. "internal" (the default) serves the copy
+	 * embedded in the jar through the status web at /resourcepack.zip; any
+	 * http(s) URL overrides that (CDN, reverse proxy, NAT); blank disables
+	 * the push entirely.
+	 */
+	public String resourcePackUrl = "internal";
 	public String resourcePackHash = "";
 	public String resourcePackPrompt = "Time SMP Resource Pack";
 
@@ -215,6 +221,12 @@ public final class ClaimMapConfig {
 	public boolean statusWebEnabled = true;
 	public String statusWebBind = "0.0.0.0";
 	public int statusWebPort = 8010;
+	/**
+	 * Public hostname or IP of this server for the status web (and the
+	 * embedded resource pack URL). Empty = derive it from the interface the
+	 * player's connection arrived on.
+	 */
+	public String statusWebHost = "";
 	public String statusWebToken = "";
 	/**
 	 * Comma-separated CIDRs allowed to reach the dashboard (empty = any). Lets the
@@ -487,6 +499,12 @@ public final class ClaimMapConfig {
 		combatCountdownSound = getBool("combatCountdownSound", combatCountdownSound);
 		resourcePackAutoPush = getBool("resourcePackAutoPush", resourcePackAutoPush);
 		resourcePackUrl = props.getProperty("resourcePackUrl", resourcePackUrl).trim();
+		// Releases stopped carrying the pack (it ships inside the jar now), so a
+		// stored download URL would 404 and gate every join: serve it from the
+		// status web instead.
+		if (resourcePackUrl.startsWith("https://github.com/") && resourcePackUrl.endsWith("/resourcepack.zip")) {
+			resourcePackUrl = "internal";
+		}
 		resourcePackHash = props.getProperty("resourcePackHash", resourcePackHash).trim();
 		resourcePackPrompt = props.getProperty("resourcePackPrompt", resourcePackPrompt).trim();
 		if (resourcePackPrompt.equals("Time SMP Thai Font Fix & Custom UI")) {
@@ -497,6 +515,7 @@ public final class ClaimMapConfig {
 		statusWebBind = props.getProperty("statusWebBind", statusWebBind).trim();
 		if (statusWebBind.isEmpty()) statusWebBind = "0.0.0.0";
 		statusWebPort = getInt("statusWebPort", statusWebPort, 1, 65_535);
+		statusWebHost = props.getProperty("statusWebHost", statusWebHost).trim();
 		statusWebToken = props.getProperty("statusWebToken", statusWebToken).trim();
 		statusWebAllowCidrs = props.getProperty("statusWebAllowCidrs", statusWebAllowCidrs).trim();
 		statusWebWriteRatePerSec = getInt("statusWebWriteRatePerSec", statusWebWriteRatePerSec, 1, 100);
@@ -598,7 +617,7 @@ public final class ClaimMapConfig {
 				"loginQueueEnabled", "loginQueueMaxPlayers", "loginQueueNoticeSeconds", "loginQueueWaitMinutes",
 				"silverfishSoftCapEnabled", "silverfishSoftCap", "silverfishSoftCapHard",
 				"silverfishSoftCapRadius", "silverfishSoftCapSampleTicks", "silverfishSoftCapMspt",
-				"statusWebEnabled", "statusWebBind", "statusWebPort", "statusWebToken",
+				"statusWebEnabled", "statusWebBind", "statusWebPort", "statusWebHost", "statusWebToken",
 				"statusWebWriteRatePerSec",
 				"statusWebAllowCidrs",
 				"statusRefreshMs", "statusSnapshotMs", "statusActivityAfkSeconds",
@@ -701,6 +720,7 @@ public final class ClaimMapConfig {
 					case "statusWebEnabled" -> Boolean.toString(statusWebEnabled);
 					case "statusWebBind" -> statusWebBind;
 					case "statusWebPort" -> Integer.toString(statusWebPort);
+					case "statusWebHost" -> statusWebHost;
 					case "statusWebToken" -> statusWebToken;
 					case "statusWebAllowCidrs" -> statusWebAllowCidrs;
 					case "statusWebWriteRatePerSec" -> Integer.toString(statusWebWriteRatePerSec);
@@ -848,6 +868,7 @@ public final class ClaimMapConfig {
 		props.setProperty("statusWebEnabled", Boolean.toString(statusWebEnabled));
 		props.setProperty("statusWebBind", statusWebBind);
 		props.setProperty("statusWebPort", Integer.toString(statusWebPort));
+		props.setProperty("statusWebHost", statusWebHost);
 		props.setProperty("statusWebToken", statusWebToken);
 		props.setProperty("statusWebAllowCidrs", statusWebAllowCidrs);
 		props.setProperty("statusWebWriteRatePerSec", Integer.toString(statusWebWriteRatePerSec));

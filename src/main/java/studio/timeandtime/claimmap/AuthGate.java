@@ -2,6 +2,7 @@ package studio.timeandtime.claimmap;
 
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.Property;
+import io.netty.channel.Channel;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -18,6 +19,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.common.ClientboundClearDialogPacket;
 import net.minecraft.network.protocol.common.ClientboundShowDialogPacket;
@@ -49,8 +51,12 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
+import studio.timeandtime.claimmap.mixin.ConnectionAccessor;
+import studio.timeandtime.claimmap.mixin.ListenerConnectionAccessor;
 import studio.timeandtime.claimmap.mixin.PlayerProfileAccessor;
 
+import java.net.InetSocketAddress;
+import java.net.SocketAddress;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -536,7 +542,7 @@ public final class AuthGate {
 		if (state.phase == Phase.AUTHED) return !holdInQueue(state, System.currentTimeMillis(), false);
 		// The mod, not server.properties, owns the pack: push it once and keep
 		// the client in configuration until it reports SUCCESSFULLY_LOADED.
-		if (resourcePackEnabled() && !state.resourcePackLoaded) {
+		if (resourcePackEnabled(state) && !state.resourcePackLoaded) {
 			if (!state.resourcePackSent) {
 				state.resourcePackSent = true;
 				sendResourcePack(state);
@@ -547,22 +553,67 @@ public final class AuthGate {
 		return false;
 	}
 
-	private boolean resourcePackEnabled() {
-		return config.resourcePackAutoPush
-				&& config.resourcePackUrl != null
-				&& !config.resourcePackUrl.isBlank();
+	private boolean resourcePackEnabled(ConfigState state) {
+		if (!config.resourcePackAutoPush) return false;
+		String url = config.resourcePackUrl;
+		if (url == null || url.isBlank()) return false;
+		// "internal" is only usable while a reachable host and the status web
+		// exist; otherwise skip the push instead of gating the join forever.
+		if (isInternalPack(url)) return internalPackUrl(state) != null;
+		return true;
+	}
+
+	/** "internal" = the copy embedded in the jar, served by the status web. */
+	private static boolean isInternalPack(String url) {
+		return "internal".equalsIgnoreCase(url.trim());
+	}
+
+	/**
+	 * Where clients download the embedded pack from: {@code statusWebHost}
+	 * when set, otherwise the interface the player's connection arrived on
+	 * (correct on a directly addressed host; behind NAT set statusWebHost or
+	 * an explicit resourcePackUrl). Null = do not push and do not gate.
+	 */
+	private String internalPackUrl(ConfigState state) {
+		if (!config.statusWebEnabled) return null;
+		String host = config.statusWebHost;
+		if (host == null || host.isBlank()) host = connectedHost(state);
+		if (host == null || host.isBlank()) return null;
+		host = host.trim();
+		// A raw IPv6 literal needs brackets inside a URL.
+		if (host.indexOf(':') >= 0 && !host.startsWith("[")) host = "[" + host + "]";
+		return "http://" + host + ":" + config.statusWebPort + "/resourcepack.zip";
+	}
+
+	private static String connectedHost(ConfigState state) {
+		try {
+			Connection conn = ((ListenerConnectionAccessor) state.listener).claimmap$connection();
+			Channel channel = conn == null ? null : ((ConnectionAccessor) conn).claimmap$channel();
+			SocketAddress local = channel == null ? null : channel.localAddress();
+			if (local instanceof InetSocketAddress inet && inet.getAddress() != null) {
+				return inet.getAddress().getHostAddress();
+			}
+		} catch (Throwable t) {
+			ClaimMap.LOGGER.debug("[timesmp] no local address for pack host: {}", t.getMessage());
+		}
+		return "";
 	}
 
 	private void sendResourcePack(ConfigState state) {
 		try {
+			String url = config.resourcePackUrl;
+			if (isInternalPack(url)) {
+				url = internalPackUrl(state);
+				if (url == null) return; // guarded by resourcePackEnabled, belt and braces
+			}
 			Component prompt = config.resourcePackPrompt == null || config.resourcePackPrompt.isBlank()
 					? null
 					: Component.literal(config.resourcePackPrompt);
 			state.listener.send(new net.minecraft.network.protocol.common.ClientboundResourcePackPushPacket(
 					UUID.fromString("6d7ddf93-6004-4224-9d7a-2cbc7efd86a1"),
-					config.resourcePackUrl,
-					// The URL is the mutable `latest` release; a baked hash would
-					// reject every new build. The client still verifies the download.
+					url,
+					// The served file changes with every build; a baked hash would
+					// reject the next one. The client still verifies the download.
 					"",
 					true,
 					Optional.ofNullable(prompt)

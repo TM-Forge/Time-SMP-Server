@@ -188,6 +188,12 @@ jar {
 	from("LICENSE") {
 		rename { "${it}_$projectName" }
 	}
+	// The client resource pack ships inside the jar: the status web serves
+	// it at /resourcepack.zip, so the release no longer carries an asset.
+	dependsOn "buildResourcePack"
+	from(layout.buildDirectory.dir("resourcepack")) {
+		include "resourcepack.zip"
+	}
 	if (mcVersion == '26.3') {
 		from("libs/perf") {
 			include "*.jar"

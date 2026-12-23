@@ -237,6 +237,13 @@ public final class StatusHttpServer {
 				send(exchange, 200, JS, js);
 				return;
 			}
+			// The embedded client resource pack: AuthGate pushes
+			// http://<host>:<port>/resourcepack.zip to joining players, so it
+			// must be public exactly like the static files above.
+			if ("/resourcepack.zip".equals(path)) {
+				sendEmbeddedResourcePack(exchange);
+				return;
+			}
 
 			if (!authorized(exchange)) {
 				send(exchange, 401, TEXT, "unauthorized");
@@ -947,6 +954,17 @@ public final class StatusHttpServer {
 			}
 		}
 		return out;
+	}
+
+	/** Serves the resource pack embedded in the mod jar (see buildResourcePack). */
+	private void sendEmbeddedResourcePack(HttpExchange exchange) throws IOException {
+		try (InputStream in = StatusHttpServer.class.getResourceAsStream("/resourcepack.zip")) {
+			if (in == null) {
+				send(exchange, 404, TEXT, "no embedded resource pack");
+				return;
+			}
+			send(exchange, 200, "application/zip", in.readAllBytes());
+		}
 	}
 
 	private void send(HttpExchange exchange, int status, String contentType, String body) throws IOException {

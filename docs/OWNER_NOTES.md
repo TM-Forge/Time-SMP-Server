@@ -32,13 +32,11 @@
 ## 2. Resource Pack
 
 - **ไม่มีเว็บเซิร์ฟเวอร์ในม็อดแล้ว:** พอร์ต 8085 และโค้ด HTTP API ถูกถอดออกจากโปรเจกต์ทั้งหมด การจัดการทุกอย่างทำผ่าน In-Game Custom Chest GUI 100%
-- **การส่งมอบ Resource Pack:** ไฟล์ `resourcepack.zip` ถูกเผยแพร่เป็น asset ของ GitHub Release `latest` และไคลเอนต์ดาวน์โหลดผ่าน HTTPS โดยตรงจาก `server.properties`:
-  ```properties
-  resource-pack=https://github.com/TMOS-Ecosystem/Time-SMP-Server/releases/latest/download/resourcepack.zip
-  resource-pack-sha1=<sha1 ของไฟล์>
-  ```
-  `setup.sh` ดาวน์โหลดไฟล์และคำนวณ `resource-pack-sha1` ให้อัตโนมัติ
-- เมื่อมีการแก้ไข Resource Pack ในโฟลเดอร์รันเซิร์ฟเวอร์ ระบบจะโหลดไฟล์ล่าสุดจากดิสก์หรือทรัพยากรภายในม็อดโดยอัตโนมัติ
+- **การส่งมอบ Resource Pack:** `resourcepack.zip` **ฝังอยู่ใน `timesmp.jar`** (build สร้างจาก `icons/` + template แล้ว jar ใส่ไฟล์นี้ไว้) — release ไม่มี asset นี้แล้ว สถานะเว็บ (พอร์ต `statusWebPort` = 8010) เสิร์ฟไฟล์ที่ `/resourcepack.zip` และม็อดดันให้ไคลเอนต์อัตโนมัติตอนเข้าเซิร์ฟ:
+  - `resourcePackUrl=internal` (ค่าเริ่มต้น) = เสิร์ฟจากใน jar ผ่าน status web → `http://<host>:<statusWebPort>/resourcepack.zip`
+  - ตั้ง `statusWebHost` = ชื่อ/IP สาธารณะของเซิร์ฟ (ว่าง = ใช้ interface ที่ไคลเอนต์ต่อเข้ามาใช้เอง; อยู่หลัง NAT ต้องตั้งค่านี้ หรือจะตั้ง `resourcePackUrl` เป็น URL ภายนอกแทนก็ได้)
+  - config ที่เคยเก็บ URL ชี้ release เก่า (`.../releases/.../resourcepack.zip`) ถูกเปลี่ยนเป็น `internal` ให้อัตโนมัติตอนโหลด เพราะ release ไม่มีไฟล์นี้แล้ว
+  - ถ้าตั้ง `resourcePackAutoPush=false` จะไม่ดัน pack เลย (ไคลเอนต์ไม่ถูกกั้นรอ)
 
 ---
 

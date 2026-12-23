@@ -48,7 +48,7 @@ REPO="${REPO:-TMOS-Ecosystem/Time-SMP-Pre-Generation}"
 # "Latest build", never a pre-release. (The legacy TimeAndTimeStudio/Mod
 # repo no longer exists - nothing is fetched from it.)
 MOD_TAG="${MOD_TAG:-latest}"
-MOD_ASSET="${MOD_ASSET:-timesmp-openworld.jar}"
+MOD_ASSET="${MOD_ASSET:-timesmp-pregen.jar}"
 MOD_URL="${MOD_URL:-https://github.com/${REPO}/releases/download/${MOD_TAG}/${MOD_ASSET}}"
 SERVER_DIR="${1:-$HOME/mcserver-openworld}"
 MAX_PLAYERS="${MAX_PLAYERS:-25}"
