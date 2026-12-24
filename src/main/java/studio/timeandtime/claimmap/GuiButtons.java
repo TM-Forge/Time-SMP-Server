@@ -3,10 +3,8 @@ package studio.timeandtime.claimmap;
 import java.util.List;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.CustomModelData;
 import net.minecraft.world.item.component.ItemLore;
 
 public final class GuiButtons {
@@ -34,43 +32,47 @@ public final class GuiButtons {
 	public static final String SERVER_SHOP = "server_shop";
 	public static final String SWORD = "sword";
 
-	public static int modelId(String buttonId) {
-		return switch (buttonId) {
-			case CART -> 1000;
-			case TAG -> 1001;
-			case MAP -> 1002;
-			case BACK -> 1003;
-			case NEXT -> 1004;
-			case GAVEL -> 1005;
-			case PARCEL -> 1006;
-			case GEAR -> 1007;
-			case COIN -> 1008;
-			case CHAT -> 1009;
-			case NAV_NORTH -> 1011;
-			case NAV_SOUTH -> 1012;
-			case NAV_WEST -> 1013;
-			case NAV_EAST -> 1014;
-			case NAV_CENTER -> 1015;
-			case WARP -> 1017;
-			case ABANDON -> 1018;
-			case BRAND -> 1019;
-			case HELP -> 1020;
-			case SERVER_SHOP -> 1021;
-			case SWORD -> 1022;
-			default -> 1000;
-		};
-	}
-
 	public static ItemStack button(String buttonId, Component title, List<Component> lore) {
-		ItemStack stack = new ItemStack(Items.PAPER);
+		ItemStack stack = new ItemStack(iconFor(buttonId));
 		stack.set(DataComponents.CUSTOM_NAME, title);
 		if (lore != null && !lore.isEmpty()) {
 			stack.set(DataComponents.LORE, new ItemLore(lore));
 		}
-		int id = modelId(buttonId);
-		stack.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath("minecraft", "button_" + buttonId));
-		stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of((float) id), List.of(), List.of(), List.of()));
 		return stack;
+	}
+
+	/**
+	 * Vanilla item shown for a button. The resource pack is gone (clients
+	 * download nothing), so every button uses a stock item texture; the
+	 * button's name and lore carry the actual meaning.
+	 */
+	private static net.minecraft.world.item.Item iconFor(String buttonId) {
+		return switch (buttonId) {
+			case CART -> Items.MINECART;
+			case TAG -> Items.NAME_TAG;
+			case MAP -> Items.FILLED_MAP;
+			case BACK -> Items.ARROW;
+			case NEXT -> Items.SPECTRAL_ARROW;
+			case GAVEL -> Items.BELL;
+			case PARCEL -> Items.BUNDLE;
+			case GEAR -> Items.COMPARATOR;
+			case COIN -> Items.EMERALD;
+			case CHAT -> Items.WRITABLE_BOOK;
+			case NAV_NORTH -> Items.LODESTONE;
+			case NAV_SOUTH -> Items.RECOVERY_COMPASS;
+			case NAV_WEST -> Items.CLOCK;
+			case NAV_EAST -> Items.ENDER_EYE;
+			case NAV_CENTER -> Items.COMPASS;
+			case WARP -> Items.ENDER_PEARL;
+			case ABANDON -> Items.BARRIER;
+			case BRAND -> Items.PAINTING;
+			case HELP -> Items.BOOK;
+			case SERVER_SHOP -> Items.CHEST;
+			case SWORD -> Items.IRON_SWORD;
+			case "duel" -> Items.DIAMOND_SWORD;
+			// Unknown ids keep the historical paper fallback.
+			default -> Items.PAPER;
+		};
 	}
 
 	public static ItemStack button(String buttonId, String title, List<String> lore) {

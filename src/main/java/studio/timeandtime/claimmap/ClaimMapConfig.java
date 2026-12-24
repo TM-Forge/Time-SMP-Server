@@ -205,28 +205,10 @@ public final class ClaimMapConfig {
 	/** A creeper targeting a claim owner may break blocks inside that owner's claim. */
 	public boolean creeperBreaksOwnClaim = true;
 
-	/** Send resource pack push packet to connecting players automatically. */
-	public boolean resourcePackAutoPush = true;
-	/**
-	 * Where clients fetch the pack. "internal" (the default) serves the copy
-	 * embedded in the jar through the status web at /resourcepack.zip; any
-	 * http(s) URL overrides that (CDN, reverse proxy, NAT); blank disables
-	 * the push entirely.
-	 */
-	public String resourcePackUrl = "internal";
-	public String resourcePackHash = "";
-	public String resourcePackPrompt = "Time SMP Resource Pack";
-
 	/** Read-only status dashboard served by the mod's own Java HttpServer. */
 	public boolean statusWebEnabled = true;
 	public String statusWebBind = "0.0.0.0";
 	public int statusWebPort = 8010;
-	/**
-	 * Public hostname or IP of this server for the status web (and the
-	 * embedded resource pack URL). Empty = derive it from the interface the
-	 * player's connection arrived on.
-	 */
-	public String statusWebHost = "";
 	public String statusWebToken = "";
 	/**
 	 * Comma-separated CIDRs allowed to reach the dashboard (empty = any). Lets the
@@ -497,25 +479,11 @@ public final class ClaimMapConfig {
 		notifySoundsEnabled = getBool("notifySoundsEnabled", notifySoundsEnabled);
 		teleportCountdownSound = getBool("teleportCountdownSound", teleportCountdownSound);
 		combatCountdownSound = getBool("combatCountdownSound", combatCountdownSound);
-		resourcePackAutoPush = getBool("resourcePackAutoPush", resourcePackAutoPush);
-		resourcePackUrl = props.getProperty("resourcePackUrl", resourcePackUrl).trim();
-		// Releases stopped carrying the pack (it ships inside the jar now), so a
-		// stored download URL would 404 and gate every join: serve it from the
-		// status web instead.
-		if (resourcePackUrl.startsWith("https://github.com/") && resourcePackUrl.endsWith("/resourcepack.zip")) {
-			resourcePackUrl = "internal";
-		}
-		resourcePackHash = props.getProperty("resourcePackHash", resourcePackHash).trim();
-		resourcePackPrompt = props.getProperty("resourcePackPrompt", resourcePackPrompt).trim();
-		if (resourcePackPrompt.equals("Time SMP Thai Font Fix & Custom UI")) {
-			resourcePackPrompt = "Time SMP Resource Pack";
-		}
 
 		statusWebEnabled = getBool("statusWebEnabled", statusWebEnabled);
 		statusWebBind = props.getProperty("statusWebBind", statusWebBind).trim();
 		if (statusWebBind.isEmpty()) statusWebBind = "0.0.0.0";
 		statusWebPort = getInt("statusWebPort", statusWebPort, 1, 65_535);
-		statusWebHost = props.getProperty("statusWebHost", statusWebHost).trim();
 		statusWebToken = props.getProperty("statusWebToken", statusWebToken).trim();
 		statusWebAllowCidrs = props.getProperty("statusWebAllowCidrs", statusWebAllowCidrs).trim();
 		statusWebWriteRatePerSec = getInt("statusWebWriteRatePerSec", statusWebWriteRatePerSec, 1, 100);
@@ -608,8 +576,6 @@ public final class ClaimMapConfig {
 				"lobbyWeatherUrl", "lobbyWeatherSyncSeconds",
 				"lobbyFacingTargetX", "lobbyFacingTargetY", "lobbyFacingTargetZ", "lobbyFacingYaw", "lobbyFacingPitch",
 				"homeFreeCount", "homePriceStep", "homePriceMax",
-				"resourcePackAutoPush",
-				"resourcePackUrl", "resourcePackHash", "resourcePackPrompt",
 				"marketCancelLockSeconds",
 				"notifySoundsEnabled", "teleportCountdownSound", "combatCountdownSound",
 				"handPriceActionbarEnabled", "handPriceActionbarSeconds", "handPriceActionbarShowSeconds",
@@ -617,7 +583,7 @@ public final class ClaimMapConfig {
 				"loginQueueEnabled", "loginQueueMaxPlayers", "loginQueueNoticeSeconds", "loginQueueWaitMinutes",
 				"silverfishSoftCapEnabled", "silverfishSoftCap", "silverfishSoftCapHard",
 				"silverfishSoftCapRadius", "silverfishSoftCapSampleTicks", "silverfishSoftCapMspt",
-				"statusWebEnabled", "statusWebBind", "statusWebPort", "statusWebHost", "statusWebToken",
+				"statusWebEnabled", "statusWebBind", "statusWebPort", "statusWebToken",
 				"statusWebWriteRatePerSec",
 				"statusWebAllowCidrs",
 				"statusRefreshMs", "statusSnapshotMs", "statusActivityAfkSeconds",
@@ -713,14 +679,9 @@ public final class ClaimMapConfig {
 					case "silverfishSoftCapRadius" -> Integer.toString(silverfishSoftCapRadius);
 					case "silverfishSoftCapSampleTicks" -> Integer.toString(silverfishSoftCapSampleTicks);
 					case "silverfishSoftCapMspt" -> Integer.toString(silverfishSoftCapMspt);
-					case "resourcePackAutoPush" -> Boolean.toString(resourcePackAutoPush);
-					case "resourcePackUrl" -> resourcePackUrl;
-					case "resourcePackHash" -> resourcePackHash;
-					case "resourcePackPrompt" -> resourcePackPrompt;
 					case "statusWebEnabled" -> Boolean.toString(statusWebEnabled);
 					case "statusWebBind" -> statusWebBind;
 					case "statusWebPort" -> Integer.toString(statusWebPort);
-					case "statusWebHost" -> statusWebHost;
 					case "statusWebToken" -> statusWebToken;
 					case "statusWebAllowCidrs" -> statusWebAllowCidrs;
 					case "statusWebWriteRatePerSec" -> Integer.toString(statusWebWriteRatePerSec);
@@ -868,7 +829,6 @@ public final class ClaimMapConfig {
 		props.setProperty("statusWebEnabled", Boolean.toString(statusWebEnabled));
 		props.setProperty("statusWebBind", statusWebBind);
 		props.setProperty("statusWebPort", Integer.toString(statusWebPort));
-		props.setProperty("statusWebHost", statusWebHost);
 		props.setProperty("statusWebToken", statusWebToken);
 		props.setProperty("statusWebAllowCidrs", statusWebAllowCidrs);
 		props.setProperty("statusWebWriteRatePerSec", Integer.toString(statusWebWriteRatePerSec));

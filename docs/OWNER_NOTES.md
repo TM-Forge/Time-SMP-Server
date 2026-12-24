@@ -29,14 +29,11 @@
 
 ---
 
-## 2. Resource Pack
+## 2. ไม่ใช้ Resource Pack (ไอคอน = item จริง)
 
 - **ไม่มีเว็บเซิร์ฟเวอร์ในม็อดแล้ว:** พอร์ต 8085 และโค้ด HTTP API ถูกถอดออกจากโปรเจกต์ทั้งหมด การจัดการทุกอย่างทำผ่าน In-Game Custom Chest GUI 100%
-- **การส่งมอบ Resource Pack:** `resourcepack.zip` **ฝังอยู่ใน `timesmp.jar`** (build สร้างจาก `icons/` + template แล้ว jar ใส่ไฟล์นี้ไว้) — release ไม่มี asset นี้แล้ว สถานะเว็บ (พอร์ต `statusWebPort` = 8010) เสิร์ฟไฟล์ที่ `/resourcepack.zip` และม็อดดันให้ไคลเอนต์อัตโนมัติตอนเข้าเซิร์ฟ:
-  - `resourcePackUrl=internal` (ค่าเริ่มต้น) = เสิร์ฟจากใน jar ผ่าน status web → `http://<host>:<statusWebPort>/resourcepack.zip`
-  - ตั้ง `statusWebHost` = ชื่อ/IP สาธารณะของเซิร์ฟ (ว่าง = ใช้ interface ที่ไคลเอนต์ต่อเข้ามาใช้เอง; อยู่หลัง NAT ต้องตั้งค่านี้ หรือจะตั้ง `resourcePackUrl` เป็น URL ภายนอกแทนก็ได้)
-  - config ที่เคยเก็บ URL ชี้ release เก่า (`.../releases/.../resourcepack.zip`) ถูกเปลี่ยนเป็น `internal` ให้อัตโนมัติตอนโหลด เพราะ release ไม่มีไฟล์นี้แล้ว
-  - ถ้าตั้ง `resourcePackAutoPush=false` จะไม่ดัน pack เลย (ไคลเอนต์ไม่ถูกกั้นรอ)
+- **เลิกใช้ Resource Pack ทั้งระบบ:** ปุ่ม GUI ทุกปุ่มแสดงด้วย icon ของ item vanilla (`GuiButtons.iconFor` — เช่น รถเข็น=MINECART, ค้อนauction=BELL, บ้าน=ENDER_PEARL) ไคลเอนต์จึง**ไม่ต้องติดตั้งหรือดาวน์โหลดอะไรเลย** — ไม่มีการดัน pack ตอนเข้าเซิร์ฟ ไม่มี route `/resourcepack.zip` ไม่มี config `resourcePack*` / `statusWebHost` ไม่มี asset pack ใน release
+- ⚠️ **ผลข้างเคียงที่ต้องรู้:** ฟอนต์ไทยไม่มีใน vanilla (unifont ว่าง) — ข้อความไทยในแชต/สกอร์บอร์ด/แอคชันบาร์จะขึ้นเป็น □□□ บนไคลเอนต์ vanilla ที่ไม่ได้ลงฟอนต์ไทยเอง (เดิม pack เป็นตัวส่งฟอนต์นี้ให้)
 
 ---
 
