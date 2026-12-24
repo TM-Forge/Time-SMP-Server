@@ -61,13 +61,13 @@
 - `run.sh` ใช้ `XMS=4G XMX=5G` (ค่าเริ่มต้น) พร้อม Aikar G1 flags — แยก heap ให้ OS เหลือ headroom
 - แก้ได้ด้วย `XMS=6G XMX=6G ./run.sh` หรือแก้ค่าในไฟล์
 - อย่าใช้ `-Xms` เท่ากับ `-Xmx` บนเครื่อง RAM 8GB เพราะเคยทําให้ kernel OOM-kill ตัวเซิร์ฟเวอร์
-- หลังบิลด์ควรสั่ง `./gradlew --stop` เพื่อคืนแรมของ Gradle daemon (หรือใช้ `deploy.sh` ที่ใช้ `--no-daemon`)
+- หลังบิลด์ควรสั่ง `./gradlew --stop` เพื่อคืนแรมของ Gradle daemon
 
 ### รีสตาร์ทตัวเองทุก 6 ชั่วโมง
 - `./run.sh` **เปิด tmux ให้เอง** (session `mc`, detached) แล้วคืนพรอมป์ต์ — ถ้ารันซ้ำจะบอกว่าเซิร์ฟเวอร์รันอยู่แล้ว ไม่สตาร์ทซ้อน; อยากดูคอนโซลใช้ `tmux attach -t mc` (ออก `Ctrl+B` แล้ว `D`)
 - `run.sh` เป็น **supervisor loop**: ถ้า JVM ออก (ไม่ว่าจะสั่ง `stop` หรือแครช) มันจะสตาร์ทใหม่ใน 5 วินาที (ถ้าออกเร็วติดกัน 10 ครั้งจะหยุดเพื่อกัน crash loop)
 - ม็อดตั้งเวลาให้สั่ง `stop` เองทุก `autoRestartHours` ชั่วโมง (ค่าเริ่มต้น 6) พร้อมนับถอยหลังในแชทที่ `autoRestartWarnSeconds` วินาที (ค่าเริ่มต้น 60) — ตั้ง `autoRestartHours=0` เพื่อปิด
-- หยุดถาวร (ไม่รีสตาร์ท) ใช้ `./stop.sh` — มันจะ `touch .timesmp-no-restart` แล้วสั่ง `stop`; `deploy.sh` จะลบ flag นี้อัตโนมัติก่อนสตาร์ท
+- หยุดถาวร (ไม่รีสตาร์ท) ใช้ `./stop.sh` — มันจะ `touch .timesmp-no-restart` แล้วสั่ง `stop`
 
 ### I/O และโลก
 - `server.properties`: `sync-chunk-writes=false`
@@ -77,5 +77,5 @@
 ### อัปเดตม็อดจากหน้าเว็บ (ไม่ปิดเซิร์ฟเวอร์)
 - หน้า `/integrations` → ปุ่ม "อัปเดตม็อด"
 - ดาวน์โหลดจาก `statusModUpdateUrl` (ค่าเริ่มต้น = GitHub release `latest/timesmp.jar`), ตรวจ `fabric.mod.json` ว่าเป็น Time SMP, สํารองเป็น `timesmp.jar.bak-update-<เวลา>`, แทนที่แบบ atomic — ไม่ปิดเซิร์ฟเวอร์ ผู้เล่นไม่หลุด
-- ม็อดใหม่มีผลเมื่อรีสตาร์ทเซิร์ฟเวอร์ครั้งถัดไป (รอรอบ auto-restart ทุก 6 ชม. หรือสั่ง `stop` ในคอนโซล/เกม — supervisor จะสตาร์ทใหม่เอง; `deploy.sh` จะรีสตาร์ทให้ทันที)
+- ม็อดใหม่มีผลเมื่อรีสตาร์ทเซิร์ฟเวอร์ครั้งถัดไป (รอรอบ auto-restart ทุก 6 ชม. หรือสั่ง `stop` ในคอนโซล/เกม — supervisor จะสตาร์ทใหม่เอง)
 - ไม่มีโทเคนแล้ว; write ยังต้องผ่าน CSRF + same-origin + rate limit

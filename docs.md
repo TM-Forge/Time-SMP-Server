@@ -143,7 +143,7 @@ statusWebPort=8010
 2. ตรวจว่าเป็นม็อด Time SMP จริง (`fabric.mod.json`)
 3. สํารองไฟล์เดิมเป็น `timesmp.jar.bak-update-<เวลา>`
 4. แทนที่ `mods/timesmp.jar` แบบ atomic
-5. **ไม่หยุดเซิร์ฟเวอร์** ผู้เล่นไม่หลุด — ม็อดใหม่มีผลเมื่อรีสตาร์ทครั้งถัดไป (auto-restart ทุก 6 ชม. หรือ `deploy.sh`)
+5. **ไม่หยุดเซิร์ฟเวอร์** ผู้เล่นไม่หลุด — ม็อดใหม่มีผลเมื่อรีสตาร์ทครั้งถัดไป (auto-restart ทุก 6 ชม.)
 
 ตั้งค่า:
 ```properties
@@ -266,7 +266,6 @@ priceAdjustIntervalMinutes=120
 
 ## 11. Backup / Retention
 
-- `deploy.sh` สํารอง `mods/timesmp.jar` เป็น `timesmp.jar.bak-<เวลา>` ก่อนแทนที่
 - ระบบอัปเดตม็อดสํารองเป็น `timesmp.jar.bak-update-<เวลา>`
 - การอัปเดตม็อดอื่นด้วยมือควรสํารองไว้ใน `mods/_update-backup-<เวลา>/` (Fabric ไม่โหลดโฟลเดอร์ย่อย)
 - ควรมีนโยบายลบไฟล์ `.bak-*` เก่าเป็นระยะ (ยังไม่มี retention อัตโนมัติ)
@@ -282,7 +281,6 @@ priceAdjustIntervalMinutes=120
 | สั่ง `stop` แล้วเด้งกลับ | เป็นพฤติกรรมปกติ (supervisor) — ใช้ `./stop.sh` |
 | `./run.sh` ไม่เปิด tmux | ต้องมี `tmux` ในเครื่อง; ถ้าไม่มีจะรัน foreground แทน |
 | อัปเดตม็อดแล้วยังขึ้นมีอัปเดต | ตัวเลขนั้นคือม็อดอื่นบน Modrinth ไม่ใช่ `timesmp.jar` (ดู §6) |
-| build ล้มเหลวตอน deploy | `deploy.sh` จะสตาร์ทกลับด้วย jar เดิมให้อัตโนมัติ |
 
 ---
 

@@ -27,12 +27,9 @@ tmux attach -t mc
 ```
 > `stop` เปล่า ๆ = **รีสตาร์ท** | `./stop.sh` = **หยุดจริง**
 
-### รีสตาร์ท / build + deploy
+### รีสตาร์ท
 ```bash
-# รีสตาร์ทเฉย ๆ: พิมพ์ stop ในคอนโซล (supervisor สตาร์ทกลับให้)
-# build + ติดตั้ง + รีสตาร์ท:
-cd /home/server/mod-src
-JAVA_HOME=/home/server/jdk25 SERVER_DIR=/home/server/mcserver ./deploy.sh
+# พิมพ์ stop ในคอนโซล (supervisor สตาร์ทกลับให้)
 ```
 
 ### รีสตาร์ทอัตโนมัติ
