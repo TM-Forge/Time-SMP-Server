@@ -90,7 +90,7 @@ JAVA_HOME=/path/to/jdk-25 ./gradlew build
 ## 5. ติดตั้งเซิร์ฟเวอร์
 
 ```bash
-git clone https://github.com/TMOS-Ecosystem/Time-SMP-Server && cd Time-SMP-Server
+git clone https://github.com/TM-Forge/Time-SMP-Server && cd Time-SMP-Server
 ./setup.sh                 # ติดตั้งที่ $HOME/mcserver-openworld
 ```
 
@@ -99,7 +99,7 @@ git clone https://github.com/TMOS-Ecosystem/Time-SMP-Server && cd Time-SMP-Serve
 - Fabric server + Fabric API (ดึงเวอร์ชันล่าสุดที่เข้ากัน)
 - ม็อด `timesmp-openworld.jar` จาก release `latest` ของ repo นี้
 - ม็อด pregen (`timesmp-pregen.jar`) จาก release `latest` ของ
-  [`Time-SMP-Pre-Generation`](https://github.com/TMOS-Ecosystem/Time-SMP-Pre-Generation)
+  [`Time-SMP-Pre-Generation`](https://github.com/TM-Forge/Time-SMP-Pre-Generation)
   (mod id ต่างกัน — ติดตั้งคู่กันได้ใน `mods/` เดียวกัน)
 - `twg.jar` (Time WorldGen — ทำ worldgen แทน lithostitched + tectonic)
 - โลก `worlds/lobby` พร้อมล้างข้อมูลผู้เล่นเดิม

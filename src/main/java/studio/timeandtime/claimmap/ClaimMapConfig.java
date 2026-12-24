@@ -252,7 +252,7 @@ public final class ClaimMapConfig {
 	 * not stopped; the owner restarts it when convenient to load the new build.
 	 */
 	public boolean statusModUpdateEnabled = true;
-	public String statusModUpdateUrl = "https://github.com/TMOS-Ecosystem/Time-SMP-Server/releases/download/latest/timesmp-openworld.jar";
+	public String statusModUpdateUrl = "https://github.com/TM-Forge/Time-SMP-Server/releases/download/latest/timesmp-openworld.jar";
 	/** Download timeout for the update source. */
 	public int statusModUpdateTimeoutSeconds = 60;
 

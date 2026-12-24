@@ -8,7 +8,7 @@
 		"TimeAndTimeStudio"
 	],
 	"contact": {
-		"sources": "https://github.com/TMOS-Ecosystem/Time-SMP-Server"
+		"sources": "https://github.com/TM-Forge/Time-SMP-Server"
 	},
 	"license": "GPL-3.0-or-later",
 	"environment": "server",
