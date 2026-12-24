@@ -42,8 +42,8 @@ set -euo pipefail
 MC_VERSION="${MC_VERSION:-26.3}"
 # The timesmp mod jar comes from this repo's own release; the pregen mod
 # has its own repo (see section 4).
-REPO="${REPO:-TMOS-Ecosystem/Time-SMP-Server}"
-# Every TMOS-Ecosystem repo publishes one release: tag "latest", title
+REPO="${REPO:-TM-Forge/Time-SMP-Server}"
+# Every TM-Forge repo publishes one release: tag "latest", title
 # "Latest build", never a pre-release. (The legacy TimeAndTimeStudio/Mod
 # repo no longer exists - nothing is fetched from it.)
 MOD_TAG="${MOD_TAG:-latest}"
@@ -203,14 +203,14 @@ fi
 if [ "$MC_VERSION" = "26.3" ]; then
   # Published by the World-Generation repo's "latest" release, so it
   # uses its own repo instead of $REPO.
-  TWG_REPO="${TWG_REPO:-TMOS-Ecosystem/Time-SMP-World-Generation}"
+  TWG_REPO="${TWG_REPO:-TM-Forge/Time-SMP-World-Generation}"
   TWG_URL="${TWG_URL:-https://github.com/${TWG_REPO}/releases/download/latest/twg.jar}"
   log "downloading Time WorldGen mod (twg.jar)"
   curl -fL -o mods/twg.jar "$TWG_URL" \
     || die "could not download $TWG_URL (is the World-Generation 'Latest build' release published yet?)"
   # The standalone pregen mod: own repo, own mod id (timesmp-pregen), so
   # it coexists with mods/timesmp.jar instead of replacing it.
-  PREGEN_REPO="${PREGEN_REPO:-TMOS-Ecosystem/Time-SMP-Pre-Generation}"
+  PREGEN_REPO="${PREGEN_REPO:-TM-Forge/Time-SMP-Pre-Generation}"
   PREGEN_URL="${PREGEN_URL:-https://github.com/${PREGEN_REPO}/releases/download/latest/timesmp-pregen.jar}"
   log "downloading Time SMP Pre-Generation mod (timesmp-pregen.jar)"
   curl -fL -o mods/timesmp-pregen.jar "$PREGEN_URL" \
