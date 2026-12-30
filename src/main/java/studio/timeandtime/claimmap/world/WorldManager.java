@@ -1331,7 +1331,9 @@ public final class WorldManager {
 			yaw = saved.yaw();
 			pitch = saved.pitch();
 		} else {
-			BlockPos safePos = WorldSpawnProtection.findSafeSpawnLocation(mainWorld, -5000, 5000, -5000, 5000);
+			BlockPos safePos = WorldSpawnProtection.findSafeSpawnLocation(mainWorld,
+					-WorldSpawnProtection.RANGE, WorldSpawnProtection.RANGE,
+					-WorldSpawnProtection.RANGE, WorldSpawnProtection.RANGE);
 			target = new Vec3(safePos.getX() + 0.5, safePos.getY(), safePos.getZ() + 0.5);
 			mainWorldPositions.put(player.getUUID(), new MainWorldPos(target.x, target.y, target.z, 0f, 0f));
 			saveMainWorldPositions();

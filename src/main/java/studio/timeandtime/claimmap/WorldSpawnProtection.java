@@ -33,12 +33,13 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Handles:
- * 1. Random Overworld spawn within 10,000 x 10,000 range (-5000..5000) for new players & bedless respawns.
+ * 1. Random Overworld spawn within 2,000 x 2,000 range (-1000..1000) for new players & bedless respawns.
  * 2. 30-second damage immunity & protection upon entering a world / joining / respawning.
  */
 public final class WorldSpawnProtection {
 	private static final Gson GSON = new Gson();
-	private static final int RANGE = 5000; // -5000 to +5000 (10000x10000 area)
+	/** Half-size of the random spawn square (blocks): -1000..+1000 on both axes. */
+	public static final int RANGE = 1000; // -1000 to +1000 (2000x2000 area)
 	private static final int PROTECTION_SECONDS = 30;
 	/** Segments in the action-bar protection countdown bar. */
 	private static final int PROTECTION_BAR_SEGMENTS = 10;

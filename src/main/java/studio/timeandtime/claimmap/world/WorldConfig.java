@@ -23,12 +23,12 @@ public record WorldConfig(
 ) {
 	private static final Logger LOGGER = LoggerFactory.getLogger("timesmp-worlds");
 
-	public static final int DEFAULT_RANDOM_SPAWN_RADIUS = 2500;
+	public static final int DEFAULT_RANDOM_SPAWN_RADIUS = 1000;
 
 	public static WorldConfig load(Path worldFolder, String worldName) {
 		// Defaults:
 		// lobby -> Adventure, randomSpawn = false
-		// resource -> Survival, randomSpawn = true, radius = 2500
+		// resource -> Survival, randomSpawn = true, radius = 1000
 		// other -> Survival, randomSpawn = false
 		GameType defaultMode = "lobby".equalsIgnoreCase(worldName) ? GameType.ADVENTURE : GameType.SURVIVAL;
 		boolean defaultRandomSpawn = "resource".equalsIgnoreCase(worldName);

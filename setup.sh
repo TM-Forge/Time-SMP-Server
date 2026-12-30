@@ -246,10 +246,10 @@ cat > world/world.json <<'JSON'
 {
   "gamemode": "survival",
   "random_spawn": true,
-  "random_spawn_radius": 2500
+  "random_spawn_radius": 1000
 }
 JSON
-log "world/world.json written (survival, random spawn 2500)"
+log "world/world.json written (survival, random spawn 1000)"
 
 # ---------------------------------------------------------------------------
 # 6) EULA

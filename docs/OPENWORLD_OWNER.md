@@ -34,7 +34,7 @@ git clone https://github.com/TM-Forge/Time-SMP-Server && cd Time-SMP-Server
 - ม็อด Time SMP (`timesmp-openworld.jar`) + ม็อด pregen (`timesmp-pregen.jar` — id ต่างกัน ติดตั้งคู่กันได้)
 - `twg.jar` (สร้างโลก — แทน lithostitched + tectonic)
 - โลก `worlds/lobby` (แตกจาก zip ที่ฝังอยู่ใน jar)
-- `world/world.json` = survival + random spawn 2500
+- `world/world.json` = survival + random spawn 1000
 - `server.properties` สำหรับเปิดสาธารณะ
 - `run.sh` / `stop.sh` (tmux session `mcow`)
 

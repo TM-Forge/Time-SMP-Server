@@ -103,7 +103,7 @@ git clone https://github.com/TM-Forge/Time-SMP-Server && cd Time-SMP-Server
   (mod id ต่างกัน — ติดตั้งคู่กันได้ใน `mods/` เดียวกัน)
 - `twg.jar` (Time WorldGen — ทำ worldgen แทน lithostitched + tectonic)
 - โลก `worlds/lobby` พร้อมล้างข้อมูลผู้เล่นเดิม
-- `world/world.json` = survival + random spawn 2500
+- `world/world.json` = survival + random spawn 1000
 - `server.properties` สำหรับเปิดสาธารณะ (25 ช่อง, view 8, simulation 5)
 - `run.sh` (supervisor + Aikar G1 flags) และ `stop.sh`
 - tmux session **`mcow`** แยกจากเซิร์ฟเวอร์แบรนด์หลัก (`mc`) จึงรันคู่กันได้
