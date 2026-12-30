@@ -23,7 +23,8 @@
 
 | เหตุการณ์ | เส้นทาง |
 |---|---|
-| `/main` ครั้งแรก (เข้าโลกหลักจาก lobby) | `WorldManager.executeTeleportToMainWorld()` → สุ่มจุด ±`RANGE` → `grantProtection` + ข้อความ "คุ้มครอง 30 วินาที" |
+| `/main` ครั้งแรก (ไม่เคยมีตำแหน่งบันทึก) | `WorldManager.executeTeleportToMainWorld()` → สุ่มจุด ±`RANGE` ใน overworld → `grantProtection` + ข้อความ "คุ้มครอง 30 วินาที" |
+| `/main` (เคยมีตำแหน่งบันทึก) | กลับไป **โลกที่เคยอยู่ล่าสุด** (overworld / nether / end) ที่ **x y z เดิม** + `grantProtection` — ดูหัวข้อ 1.7 |
 | เปลี่ยนมิติ/โลกออกจาก lobby ไปโลกอื่น | `AFTER_PLAYER_CHANGE_LEVEL` (leaving lobby) → `grantProtection` |
 | ตายแล้วเกิดใหม่ที่เตียง | `AFTER_RESPAWN` (`RespawnChoice.Kind.BED`) → `grantProtection` |
 | ตายแล้วไม่มีเตียง → สุ่มในโลกหลัก | `AFTER_RESPAWN` (`RANDOM_MAIN_WORLD`) → `randomSpawnPlayer()` → `grantProtection` |
@@ -90,6 +91,19 @@
 | `CombatTagManager.java` | `performKill()` clear protection ก่อนโทษ combat log |
 | `NotifySounds.java`, `ActionBar.java` | เสียง/ข้อความ action bar |
 | `src/test/java/.../RespawnChoiceTest.java` | เทสต์ logic จุดเกิด |
+
+### 1.7 การจำตำแหน่งข้ามมิติ (`/main` กลับโลกล่าสุด)
+
+`WorldManager.mainWorldPositions` (ไฟล์ `worlds/.main_world_positions.json`) เก็บ **โลกล่าสุดที่ผู้เล่นยืนอยู่ + x/y/z/yaw/pitch + dimension id** ไม่ใช่เฉพาะ overworld อีกต่อไป:
+
+- **บันทึกเมื่อ**: disconnect (`recordPlayerCurrentWorldPosition`), ออกจากโลกไป lobby (`executeTeleportLocked` path lobby), server stop (`captureOnlineWorldPositions`), และก่อน `/main` เอง
+- **บันทึกได้ทุกมิติ vanilla** (overworld / `minecraft:the_nether` / `minecraft:the_end`) — ที่เก่าบันทึกเฉพาะ overworld ทำให้ตำแหน่งในนรก/เอนด์หาย; managed world (`worlds/*`) ยังใช้ `.saved_positions.json` ของตัวเองตามเดิม
+- **`/main` ทำอะไร**: อ่านตำแหน่งที่บันทึกไว้ → กลับไป **โลกนั้น** ที่พิกัดเดิม (ไม่บังคับ overworld) → Survival + protection 30 วิ + action bar บอกชื่อโลกและพิกัด
+- **ตำแหน่งหาย/โลกถูกลบ** → fallback สุ่มจุดปลอดภัยใน overworld พร้อมข้อความ "โลกเดิมของคุณไม่มีแล้ว..."
+- **อยู่ในโลกนั้นแล้ว** (เช่น logout ในนรก → เข้า lobby → `/main`) → ไม่เทเลพอร์ตซ้ำ แค่ข้อความ "คุณอยู่ในโลก ... อยู่แล้ว"
+- **ตาย** → ล้างตำแหน่งทิ้งตามเดิม (`clearPlayerWorldPositionOnDeath`) — จุดเกิดใหม่ใช้เตียง/สุ่มตามส่วน 1.2
+- ข้อมูลเก่า (ไม่มี field `dimension`) อ่านได้และถือเป็น `minecraft:overworld`
+- ไม่มีใน lobby: การเข้า lobby จะบันทึกตำแหน่งก่อนเสมอ ดังนั้นออกจากนรกเข้า lobby แล้ว `/main` → กลับนรกที่พิกัดเดิม
 
 ---
 

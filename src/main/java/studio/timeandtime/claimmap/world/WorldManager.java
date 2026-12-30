@@ -142,7 +142,16 @@ public final class WorldManager {
 		this.teleports = teleports;
 	}
 
-	public record MainWorldPos(double x, double y, double z, float yaw, float pitch) {
+	/**
+	 * The last non-lobby position a player stood at, remembered across logouts and
+	 * lobby trips. {@code dimension} is the level id ({@code minecraft:overworld},
+	 * {@code minecraft:the_nether}, {@code minecraft:the_end}, ...); old files
+	 * without the field are read as the overworld.
+	 */
+	public record MainWorldPos(double x, double y, double z, float yaw, float pitch, String dimension) {
+		public String dimensionId() {
+			return dimension == null || dimension.isBlank() ? "minecraft:overworld" : dimension;
+		}
 	}
 
 	private final Map<UUID, MainWorldPos> mainWorldPositions = new ConcurrentHashMap<>();
@@ -320,7 +329,8 @@ public final class WorldManager {
 						o.get("y").getAsDouble(),
 						o.get("z").getAsDouble(),
 						o.has("yaw") ? o.get("yaw").getAsFloat() : 0f,
-						o.has("pitch") ? o.get("pitch").getAsFloat() : 0f
+						o.has("pitch") ? o.get("pitch").getAsFloat() : 0f,
+						o.has("dimension") ? o.get("dimension").getAsString() : "minecraft:overworld"
 				));
 			}
 			return true;
@@ -346,6 +356,7 @@ public final class WorldManager {
 				o.addProperty("z", e.getValue().z());
 				o.addProperty("yaw", e.getValue().yaw());
 				o.addProperty("pitch", e.getValue().pitch());
+				o.addProperty("dimension", e.getValue().dimensionId());
 				root.add(e.getKey().toString(), o);
 			}
 			// Write beside the real file first, then move it into place, so a crash
@@ -1075,18 +1086,16 @@ public final class WorldManager {
 		// main world would drop them at the place they died.
 		if (player.isRemoved() || player.isDeadOrDying()) return;
 		ServerLevel currentLevel = player.level();
-		if (currentLevel == server.overworld()) {
-			recordMainWorldPosition(player);
-			return;
-		}
 		if (isLobby(currentLevel)) return;
 		for (WorldDefinition def : worlds.values()) {
 			if (def.level == currentLevel) {
 				def.recordPosition(player.getUUID(), player.getX(), player.getY(), player.getZ(),
 						player.getYRot(), player.getXRot());
-				break;
+				return;
 			}
 		}
+		// Main overworld and the shared Nether/End: remembered for /main.
+		recordMainWorldPosition(player);
 	}
 
 	/**
@@ -1140,11 +1149,13 @@ public final class WorldManager {
 	}
 
 	public void recordMainWorldPosition(ServerPlayer player) {
-		if (server != null && player != null && player.level() == server.overworld()) {
-			mainWorldPositions.put(player.getUUID(), new MainWorldPos(
-					player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot()));
-			saveMainWorldPositions();
-		}
+		if (server == null || player == null) return;
+		ServerLevel currentLevel = player.level();
+		if (isLobby(currentLevel) || definitionOf(currentLevel) != null) return;
+		mainWorldPositions.put(player.getUUID(), new MainWorldPos(
+				player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot(),
+				currentLevel.dimension().identifier().toString()));
+		saveMainWorldPositions();
 	}
 
 	public void clearMainWorldPosition(UUID uuid) {
@@ -1318,27 +1329,62 @@ public final class WorldManager {
 	private void executeTeleportToMainWorld(ServerPlayer player) {
 		MinecraftServer s = server;
 		if (s == null) return;
-		// Remember where player was before teleporting to main world
-		recordPlayerCurrentWorldPosition(player);
-		ServerLevel mainWorld = s.overworld();
+		// Read the last remembered world FIRST: recording the current spot before
+		// the read would make /main from the Nether/End return to the very spot
+		// the player is already standing in.
 		MainWorldPos saved = mainWorldPositions.get(player.getUUID());
+		// Remember where the player is now (for the next time they leave for lobby)
+		recordPlayerCurrentWorldPosition(player);
+		ServerLevel targetLevel = null;
 		Vec3 target;
 		float yaw = 0f;
 		float pitch = 0f;
 		boolean firstTime = (saved == null);
+		boolean fellBack = false;
 		if (saved != null) {
-			target = new Vec3(saved.x(), saved.y(), saved.z());
-			yaw = saved.yaw();
-			pitch = saved.pitch();
+			// /main returns to the last world the player stood in — overworld,
+			// Nether or End — at the exact x/y/z, not always the overworld.
+			for (ServerLevel level : s.getAllLevels()) {
+				if (level.dimension().identifier().toString().equals(saved.dimensionId())) {
+					targetLevel = level;
+					break;
+				}
+			}
+			if (targetLevel != null) {
+				target = new Vec3(saved.x(), saved.y(), saved.z());
+				yaw = saved.yaw();
+				pitch = saved.pitch();
+			} else {
+				// The remembered dimension no longer exists: fall back to a safe
+				// random spot in the overworld instead of teleporting into nothing.
+				fellBack = true;
+				targetLevel = s.overworld();
+				BlockPos safePos = WorldSpawnProtection.findSafeSpawnLocation(targetLevel,
+						-WorldSpawnProtection.RANGE, WorldSpawnProtection.RANGE,
+						-WorldSpawnProtection.RANGE, WorldSpawnProtection.RANGE);
+				target = new Vec3(safePos.getX() + 0.5, safePos.getY(), safePos.getZ() + 0.5);
+				mainWorldPositions.put(player.getUUID(), new MainWorldPos(
+						target.x, target.y, target.z, 0f, 0f, "minecraft:overworld"));
+				saveMainWorldPositions();
+			}
 		} else {
-			BlockPos safePos = WorldSpawnProtection.findSafeSpawnLocation(mainWorld,
+			targetLevel = s.overworld();
+			BlockPos safePos = WorldSpawnProtection.findSafeSpawnLocation(targetLevel,
 					-WorldSpawnProtection.RANGE, WorldSpawnProtection.RANGE,
 					-WorldSpawnProtection.RANGE, WorldSpawnProtection.RANGE);
 			target = new Vec3(safePos.getX() + 0.5, safePos.getY(), safePos.getZ() + 0.5);
-			mainWorldPositions.put(player.getUUID(), new MainWorldPos(target.x, target.y, target.z, 0f, 0f));
+			mainWorldPositions.put(player.getUUID(), new MainWorldPos(
+					target.x, target.y, target.z, 0f, 0f, "minecraft:overworld"));
 			saveMainWorldPositions();
 		}
-		TeleportTransition transition = new TeleportTransition(mainWorld, target, Vec3.ZERO,
+		if (targetLevel == player.level()) {
+			// Already standing in the world /main would return to (e.g. logged out
+			// in the Nether, went through the lobby, typed /main).
+			ActionBar.send(player, "คุณอยู่ในโลก " + WorldLabels.label(targetLevel)
+					+ " (" + (int)target.x + ", " + (int)target.y + ", " + (int)target.z + ") อยู่แล้ว");
+			return;
+		}
+		TeleportTransition transition = new TeleportTransition(targetLevel, target, Vec3.ZERO,
 				yaw, pitch, Set.of(), TeleportTransition.PLACE_PORTAL_TICKET);
 		ServerPlayer moved = player.teleport(transition);
 		if (moved == null) throw new IllegalStateException("ย้ายผู้เล่นไม่สำเร็จ");
@@ -1348,9 +1394,12 @@ public final class WorldManager {
 		if (ClaimMap.instance() != null && ClaimMap.instance().spawnProtection() != null) {
 			ClaimMap.instance().spawnProtection().grantProtection(moved);
 		}
-		ActionBar.send(moved, firstTime
-				? "ยินดีต้อนรับสู่โลกหลัก (พิกัดสุ่ม " + (int)target.x + ", " + (int)target.y + ", " + (int)target.z + ") พร้อมรับการคุ้มครอง 30 วินาที"
-				: "กลับสู่โลกหลักที่ตำแหน่งเดิมแล้ว (พิกัด " + (int)target.x + ", " + (int)target.y + ", " + (int)target.z + ") พร้อมรับการคุ้มครอง 30 วินาที");
+		String where = WorldLabels.label(targetLevel) + " (" + (int)target.x + ", " + (int)target.y + ", " + (int)target.z + ")";
+		ActionBar.send(moved, fellBack
+				? "โลกเดิมของคุณไม่มีแล้ว จึงสุ่มจุดปลอดภัยใน " + where + " พร้อมรับการคุ้มครอง 30 วินาที"
+				: firstTime
+						? "ยินดีต้อนรับสู่โลก " + where + " (พิกัดสุ่ม) พร้อมรับการคุ้มครอง 30 วินาที"
+						: "กลับสู่โลกที่คุณอยู่ล่าสุด " + where + " พร้อมรับการคุ้มครอง 30 วินาที");
 	}
 
 	public WorldInfo createWorld(String name) throws Exception {
