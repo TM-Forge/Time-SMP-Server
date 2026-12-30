@@ -185,6 +185,7 @@ tmux attach -t mcow      # ดูคอนโซล (ออก: Ctrl+B แล้
 | [docs/OPENWORLD.md](docs/OPENWORLD.md) | ภาพรวมแบรนด์, สิ่งที่ลบ, คิว, config, แก้ปัญหา |
 | [docs/OPENWORLD_PLAYER.md](docs/OPENWORLD_PLAYER.md) | คู่มือผู้เล่น |
 | [docs/OPENWORLD_OWNER.md](docs/OPENWORLD_OWNER.md) | คู่มือผู้ดูแล/เจ้าของเซิร์ฟเวอร์ |
+| [docs/OPENWORLD_PROTECTION_AND_SYSTEMS.md](docs/OPENWORLD_PROTECTION_AND_SYSTEMS.md) | ระบบคุ้มครอง 30 วินาที + รายการระบบทั้งหมดของ openworld |
 | [SYSTEMS.md](SYSTEMS.md) | รายชื่อระบบทั้งหมดแยกตามแบรนด์ (main / openworld) พร้อมภาคผนวกเทียบความต่างเชิงโครงสร้าง (ขนาด, คำสั่ง, mixin, config) และคำสั่งวัดซ้ำ |
 | [PERF_MODS.md](PERF_MODS.md) | ม็อดประสิทธิภาพที่ฝังใน `timesmp.jar` พร้อมเวอร์ชัน |
 | [docs.md](docs.md) | เอกสารระบบฉบับเต็มของแบรนด์หลัก (ยังใช้ได้กับเศรษฐกิจ) |
