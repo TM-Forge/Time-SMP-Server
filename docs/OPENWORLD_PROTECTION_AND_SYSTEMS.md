@@ -114,7 +114,7 @@
 | รายการ | รายละเอียด |
 |---|---|
 | `timesmp-openworld.jar` | ม็อดหลักแบรนด์ openworld (repo `Time-SMP-Server`) |
-| `timesmp-pregen.jar` | pregen โลก (`/pregen`) — สแกน/ซ่อม chunk ค้างสถานะ, ตั้ง world border (บาเรียสีฟ้า) ที่ขอบ pregen, DH LOD pregen |
+| `timesmp-pregen.jar` | pregen โลก (`/pregen start <radius>` — เจนตามมิติที่ยืน, เสร็จแล้ว **auto-chain โลกหลัก → นรก → เอนด์**), สแกน/ซ่อม chunk ค้างสถานะ, ตั้ง world border (บาเรียสีฟ้า) ที่ขอบ pregen ทุกมิติ, DH LOD pregen |
 | `twg.jar` | Time WorldGen — worldgen แทน lithostitched+tectonic, contract lock + world pin (ข้ามให้ Flashback replay) |
 | `fabric-api.jar` | Fabric API |
 | โลก | `world` (main overworld, survival) + `worlds/lobby` (lobby, THE_VOID, มิติ `timeandtime:lobby`) |
@@ -191,7 +191,8 @@
 | โหลด/ปลดโหลดโลกที่ไม่ได้ใช้ | `worldIdleUnloadSeconds` `WorldScanner` |
 | กันโพรแทกต์พื้นที่ spawn | `WorldSpawnProtection` |
 | ตกแต่ง lobby | `LobbyDecorationGuard` `LobbyDecorPolicy` |
-| pregen โลก + world border | `timesmp-pregen` (`/pregen start <world> <radius>`, `worldBorderOnPregen`) |
+| pregen โลก + world border | `timesmp-pregen` (`/pregen start <radius>` — เลือกโลกเองตามมิติที่สั่ง; เสร็จแล้ว chain อัตโนมัติ **overworld → the_nether (รัศมี R/8 − 16 บล็อก) → the_end (เท่าโลกหลัก)** ปิดด้วย `autoChain=false` ใน `pregen-settings.properties`; `worldBorderOnPregen` ตั้ง border ที่ขอบ pregen ทุกมิติ) |
+| กันโหลดชังก์นอก world border | `mixin/PlayerTicketBorderMixin` (+ `ChunkMapLevelAccessor` `ChunkMapDistanceManagerAccessor`) ใน `timesmp.jar` — ยกเลิก player ticket เมื่อชังก์อยู่นอก border ของมิตินั้น (ผู้เล่นเดินชิดขอบจะเห็นกำแพง+void ไม่โหลดชังก์นอก; ทุกมิติที่มี border, มิติที่ยังเป็น border 60M แบบ vanilla ไม่กระทบ; ปิดชั่วคราวด้วย `-Dtimesmp.loadOutsideBorder=true`) |
 | Time WorldGen (contract lock + world pin) | `twg` |
 
 ### 2.9 หน้าเว็บสถานะ (read-only, `:8010`)

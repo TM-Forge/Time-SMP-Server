@@ -28,7 +28,10 @@
 		"PlayerListFullRelayMixin",
 		"SleepNoSkipMixin",
 		"CombatPortalEscapeMixin",
-		"InfestedSpawnCapMixin"
+		"InfestedSpawnCapMixin",
+		"ChunkMapLevelAccessor",
+		"ChunkMapDistanceManagerAccessor",
+		"PlayerTicketBorderMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
