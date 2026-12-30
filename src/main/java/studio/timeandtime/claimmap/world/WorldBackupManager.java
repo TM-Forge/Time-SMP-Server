@@ -15,6 +15,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -69,13 +70,47 @@ public final class WorldBackupManager {
 			backupDir = serverRoot.resolve(pathObj).normalize();
 		}
 
-		createZipBackup(worldRoot, backupDir, settings.maxBackups);
+		// Every message the zipper reports goes to the console, so a long backup
+		// shows its percentage instead of looking stuck.
+		createZipBackup(worldRoot, backupDir, settings.maxBackups,
+				msg -> LOGGER.info("{}", msg));
+	}
+
+	/** Human readable byte size for progress lines. */
+	private static String formatBytes(long bytes) {
+		if (bytes < 1024) return bytes + " B";
+		double kb = bytes / 1024.0;
+		if (kb < 1024) return String.format("%.1f KB", kb);
+		double mb = kb / 1024.0;
+		if (mb < 1024) return String.format("%.1f MB", mb);
+		return String.format("%.2f GB", mb / 1024.0);
+	}
+
+	/** {@code mm:ss} (or {@code h:mm:ss}) for ETA lines. */
+	private static String formatDuration(long ms) {
+		long totalSeconds = ms / 1000;
+		long hours = totalSeconds / 3600;
+		long minutes = (totalSeconds % 3600) / 60;
+		long seconds = totalSeconds % 60;
+		return hours > 0
+				? String.format("%d:%02d:%02d", hours, minutes, seconds)
+				: String.format("%02d:%02d", minutes, seconds);
 	}
 
 	/**
 	 * Archives the source directory into targetDir as a ZIP file, then rotates old backups.
 	 */
 	public static Path createZipBackup(Path sourceDir, Path targetDir, int maxBackups) {
+		return createZipBackup(sourceDir, targetDir, maxBackups, null);
+	}
+
+	/**
+	 * Same as {@link #createZipBackup(Path, Path, int)} but reports progress to
+	 * {@code progress} (may be {@code null}): one line when zipping starts, then a
+	 * percentage line every 5% (or every 5 s while bytes keep arriving) so a
+	 * multi-gigabyte backup can be watched instead of looking hung.
+	 */
+	public static Path createZipBackup(Path sourceDir, Path targetDir, int maxBackups, Consumer<String> progress) {
 		try {
 			Files.createDirectories(targetDir);
 		} catch (IOException e) {
@@ -101,6 +136,7 @@ public final class WorldBackupManager {
 			zos.setLevel(5); // balanced compression speed & ratio
 
 			List<Path> fileList = new ArrayList<>();
+			long[] totalBytes = {0L};
 			Files.walkFileTree(normalizedSource, new SimpleFileVisitor<>() {
 				@Override
 				public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs) {
@@ -123,6 +159,7 @@ public final class WorldBackupManager {
 						return FileVisitResult.CONTINUE;
 					}
 					fileList.add(normFile);
+					totalBytes[0] += attrs.size();
 					return FileVisitResult.CONTINUE;
 				}
 
@@ -133,15 +170,44 @@ public final class WorldBackupManager {
 				}
 			});
 
+			long expectedBytes = totalBytes[0];
+			if (progress != null) {
+				progress.accept(String.format("[backup] Zipping %,d files (%s) — progress every 5%%...",
+						fileList.size(), formatBytes(expectedBytes)));
+			}
+
+			long bytesDone = 0L;
+			int lastLoggedStep = -1;
+			long lastLogAt = startTime;
 			for (Path file : fileList) {
 				String entryName = normalizedSource.relativize(file).toString().replace('\\', '/');
 				try {
 					ZipEntry entry = new ZipEntry(entryName);
 					entry.setTime(Files.getLastModifiedTime(file).toMillis());
 					zos.putNextEntry(entry);
-					Files.copy(file, zos);
+					bytesDone += Files.copy(file, zos);
 					zos.closeEntry();
 					filesCount++;
+
+					if (progress != null && expectedBytes > 0) {
+						long now = System.currentTimeMillis();
+						int percent = (int) Math.min(100L, bytesDone * 100L / expectedBytes);
+						int step = percent / 5;
+						// Every 5% of the bytes, or at least every 5 s while work continues.
+						if (step > lastLoggedStep || (now - lastLogAt >= 5000 && percent > 0)) {
+							lastLoggedStep = step;
+							lastLogAt = now;
+							double mbPerSec = (bytesDone / (1024.0 * 1024.0)) / Math.max(0.001, (now - startTime) / 1000.0);
+							long etaMs = mbPerSec > 0.01
+									? (long) ((expectedBytes - bytesDone) / (1024.0 * 1024.0) / mbPerSec * 1000.0)
+									: -1;
+							progress.accept(String.format(
+									"[backup] %d%% — %s / %s — %,d/%,d files — %.1f MB/s — ETA %s",
+									percent, formatBytes(bytesDone), formatBytes(expectedBytes),
+									filesCount, fileList.size(), mbPerSec,
+									etaMs >= 0 ? formatDuration(etaMs) : "?"));
+						}
+					}
 				} catch (Exception e) {
 					LOGGER.warn("[backup] Failed to zip file {}: {}", entryName, e.getMessage());
 				}

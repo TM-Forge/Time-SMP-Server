@@ -65,6 +65,38 @@ public class WorldBackupManagerTest {
 	}
 
 	@Test
+	void testBackupProgressMessages() throws IOException {
+		Path worldDir = tempDir.resolve("world_progress");
+		Path targetBackupDir = tempDir.resolve("backups_progress");
+		Files.createDirectories(worldDir.resolve("region"));
+		// Enough bytes that at least one progress line is guaranteed to fire.
+		byte[] chunk = new byte[64 * 1024];
+		for (int i = 0; i < 40; i++) {
+			Files.write(worldDir.resolve("region").resolve("r." + i + ".mca"), chunk);
+		}
+		Files.writeString(worldDir.resolve("level.dat"), "level");
+
+		java.util.List<String> messages = new java.util.ArrayList<>();
+		Path zipPath = WorldBackupManager.createZipBackup(worldDir, targetBackupDir, 5, messages::add);
+
+		assertNotNull(zipPath);
+		assertTrue(Files.exists(zipPath));
+		// The "zipping N files (size)" line comes first...
+		assertFalse(messages.isEmpty());
+		assertTrue(messages.get(0).contains("Zipping"), messages.get(0));
+		assertTrue(messages.get(0).contains("files"), messages.get(0));
+		// ...and at least one line reports a percentage with an ETA.
+		assertTrue(messages.stream().anyMatch(m -> m.contains("%") && m.contains("ETA")),
+				() -> "no progress line in " + messages);
+		// Progress must not exceed 100%.
+		assertTrue(messages.stream().filter(m -> m.contains("% —"))
+				.allMatch(m -> {
+					int pct = Integer.parseInt(m.substring(m.indexOf('[') + 9, m.indexOf('%')));
+					return pct >= 0 && pct <= 100;
+				}), () -> "bad percent in " + messages);
+	}
+
+	@Test
 	void testServerSettingsBackupFields() {
 		Path settingsFile = tempDir.resolve("setting.json");
 		ServerSettings settings = new ServerSettings(settingsFile);

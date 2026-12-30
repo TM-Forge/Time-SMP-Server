@@ -186,7 +186,7 @@
 |---|---|
 | เวลาจริง / อากาศจริง | `world/RealWorldSync` |
 | นาฬิกาโลก + งานตามเวลา | `/time` `world/GameClock` |
-| สำรองโลกอัตโนมัติ | `world/WorldBackupManager` |
+| สำรองโลกอัตโนมัติ | `world/WorldBackupManager` — zip ตอนปิดเซิร์ฟเวอร์ (ข้ามถ้าเป็น auto-restart) + รายงาน **% ความคืบหน้า/ความเร็ว/ETA ทุก 5%** ลง console (`[backup] 42% — 5.7 GB / 13.5 GB — ... — ETA 01:38`) |
 | รีสตาร์ทเซิร์ฟเวอร์ตามเวลา | `AutoRestartScheduler` |
 | โหลด/ปลดโหลดโลกที่ไม่ได้ใช้ | `worldIdleUnloadSeconds` `WorldScanner` |
 | กันโพรแทกต์พื้นที่ spawn | `WorldSpawnProtection` |
