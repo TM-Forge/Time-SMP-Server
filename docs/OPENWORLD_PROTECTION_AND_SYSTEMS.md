@@ -29,7 +29,7 @@
 | ตายแล้วไม่มีเตียง → สุ่มในโลกหลัก | `AFTER_RESPAWN` (`RANDOM_MAIN_WORLD`) → `randomSpawnPlayer()` → `grantProtection` |
 | เข้าเซิร์ฟเวอร์ครั้งแรก (โหมดไม่มี lobby) | `JOIN` → `randomSpawnPlayer()` → `grantProtection` |
 | เข้าเซิร์ฟเวอร์ซ้ำ (มีตำแหน่งเดิม) | `JOIN` / `AFTER_PLAYER_CHANGE_LEVEL` → `grantProtection` |
-| วาร์ปเข้า managed world | `WorldManager.executeTeleportLocked()` → `grantProtection` |
+| วาร์ปเข้า managed world ที่ไม่ใช่ lobby (ถ้ามี — ปัจจุบัน openworld มีแค่ `lobby` ใน `worlds/`) | `WorldManager.executeTeleportLocked()` (path หลัง early-return ของ lobby) → `grantProtection` · **กรณี lobby: ไม่ให้ protection** (lobby กันดาเมจทุกอย่างอยู่แล้ว) |
 
 **ไม่ได้รับ / ไม่ต่อเวลา:**
 - อยู่ใน **lobby** → `grantProtection()` return ทันที (lobby กันดาเมจทุกอย่างอยู่แล้ว)
