@@ -642,7 +642,11 @@ public final class WorldSpawnProtection {
 	 */
 	public static BlockPos findRandomSafeLocation(ServerLevel level, int minX, int maxX, int minZ, int maxZ) {
 		RandomSource rnd = level.getRandom();
-		for (int attempt = 0; attempt < 40; attempt++) {
+		// 128 tries, not 40: every rejected spot (ocean, snow cover, a chunk that
+		// would not load in time) eats one, and exhausting the loop used to send
+		// the player to the world spawn at (0, y, 0) — which reads as "the random
+		// drop always lands near the same original spot".
+		for (int attempt = 0; attempt < 128; attempt++) {
 			int rx = minX + rnd.nextInt(maxX - minX + 1);
 			int rz = minZ + rnd.nextInt(maxZ - minZ + 1);
 
@@ -691,7 +695,28 @@ public final class WorldSpawnProtection {
 		BlockPos random = findRandomSafeLocation(level, minX, maxX, minZ, maxZ);
 		if (random != null) return random;
 
-		// Fallback to world respawn point with loaded chunk check
+		// Every strict attempt failed: still take a UNIFORM spot inside the same
+		// box, only using the surface height. The old code jumped straight to the
+		// world respawn point at (0, y, 0), so a run of bad rolls dumped players
+		// on the very same patch near the origin over and over.
+		RandomSource rnd = level.getRandom();
+		for (int attempt = 0; attempt < 40; attempt++) {
+			int rx = minX + rnd.nextInt(maxX - minX + 1);
+			int rz = minZ + rnd.nextInt(maxZ - minZ + 1);
+			ChunkAccess chunk = level.getChunkSource().getChunk(rx >> 4, rz >> 4, ChunkStatus.FULL, true);
+			if (chunk == null) continue;
+			int surfaceY = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING, rx & 15, rz & 15);
+			if (surfaceY <= level.getMinY() + 5 || surfaceY >= level.getMaxY() - 2) continue;
+			int y = surfaceY + 1;
+			while (y < level.getMaxY() - 2) {
+				BlockState feet = chunk.getBlockState(new BlockPos(rx, y, rz));
+				if (!feet.isSolid() && !feet.is(Blocks.WATER) && !feet.is(Blocks.LAVA)) break;
+				y++;
+			}
+			return new BlockPos(rx, y, rz);
+		}
+
+		// Absolute last resort (the box itself is unusable): world respawn point.
 		BlockPos sp = level.getRespawnData().pos();
 		if (sp == null) sp = new BlockPos(0, 64, 0);
 		int cx = sp.getX() >> 4;
