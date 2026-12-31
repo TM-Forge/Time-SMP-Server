@@ -13,7 +13,7 @@ public final class CommandFilter {
 
 	public static final Set<String> ALLOWED_MOD_COMMANDS = Set.of(
 			"pay", "sell", "buy", "mail", "ah", "price", "order",
-			"timesmp", "help",
+			"timesmp", "help", "wo",
 			"sethome", "delhome", "home",
 			"tpa", "tpaccept", "tpdeny", "tpacancel",
 			"main", "lobby", "sb", "skin",
@@ -22,7 +22,7 @@ public final class CommandFilter {
 
 	/** Commands that move a player to another world. */
 	public static final Set<String> WORLD_CHANGE_COMMANDS = Set.of(
-			"main", "lobby", "home", "sethome", "delhome", "tpa", "tpaccept"
+			"main", "lobby", "home", "sethome", "delhome", "tpa", "tpaccept", "wo"
 	);
 
 	public static final Set<String> ALLOWED_WHISPER_COMMANDS = Set.of(

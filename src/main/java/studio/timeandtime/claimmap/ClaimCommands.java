@@ -353,6 +353,23 @@ public final class ClaimCommands {
 							.executes(ctx -> runHelp(ctx.getSource(),
 									StringArgumentType.getString(ctx, "command")))));
 
+			// /wo — the world picker (main world, lobby, managed worlds).
+			dispatcher.register(Commands.literal("wo")
+					.requires(src -> src.getPlayer() != null)
+					.executes(ctx -> {
+						ServerPlayer p = ctx.getSource().getPlayer();
+						if (p == null) return 0;
+						WorldPickerGui.open(p);
+						return 1;
+					})
+					.then(Commands.argument("query", StringArgumentType.word())
+							.executes(ctx -> {
+								ServerPlayer p = ctx.getSource().getPlayer();
+								if (p == null) return 0;
+								WorldPickerGui.open(p, StringArgumentType.getString(ctx, "query"));
+								return 1;
+							})));
+
 			dispatcher.register(Commands.literal("tpa").requires(src -> src.getPlayer() != null)
 					.executes(ctx -> runTpaGui(ctx.getSource()))
 					.then(Commands.literal("accept")

@@ -330,6 +330,25 @@ public final class WorldSpawnProtection {
 								Set.of(), lobbyYaw(), lobbyPitch(), true);
 						ActionBar.send(player, "§e[Lobby] คุณตกนอกแมพ ระบบดึงกลับจุดเกิดให้แล้ว");
 					}
+					// Queue the /wo world picker once per lobby visit. The open
+					// is deferred so it lands after the login teleport has
+					// aligned the player on the lobby spawn, and it re-queues
+					// instead of firing while another screen is open.
+					UUID pickerId = player.getUUID();
+					if (!lobbyPickerShown.contains(pickerId) && !lobbyPickerDue.containsKey(pickerId)) {
+						lobbyPickerDue.put(pickerId, serverTick + 40L);
+					}
+					Long pickerDue = lobbyPickerDue.get(pickerId);
+					if (pickerDue != null && serverTick >= pickerDue) {
+						if (player.hasContainerOpen()) {
+							// Something else is on screen; try again shortly.
+							lobbyPickerDue.put(pickerId, serverTick + 40L);
+						} else {
+							lobbyPickerDue.remove(pickerId);
+							lobbyPickerShown.add(pickerId);
+							WorldPickerGui.open(player);
+						}
+					}
 				} else {
 					// Reset so the picker is shown again the next time this
 					// player enters the lobby.

@@ -36,10 +36,23 @@ public class VirtualChestMenu extends ChestMenu {
 	private final SlotClickHandler clickHandler;
 	private final BiConsumer<ServerPlayer, Container> closeHandler;
 
+	/** Menu type that matches the row count exactly, so a 1- or 2-row menu
+	 *  draws at its real size (and vanilla still centres it on screen). */
+	private static MenuType<?> menuTypeFor(int rows) {
+		return switch (rows) {
+			case 1 -> MenuType.GENERIC_9x1;
+			case 2 -> MenuType.GENERIC_9x2;
+			case 3 -> MenuType.GENERIC_9x3;
+			case 4 -> MenuType.GENERIC_9x4;
+			case 5 -> MenuType.GENERIC_9x5;
+			default -> MenuType.GENERIC_9x6;
+		};
+	}
+
 	public VirtualChestMenu(int syncId, Inventory playerInventory, Container container, int rows,
 							boolean readOnly, boolean takeOnly, Set<Integer> lockedSlots, SlotClickHandler clickHandler,
 							BiConsumer<ServerPlayer, Container> closeHandler) {
-		super(rows <= 3 ? MenuType.GENERIC_9x3 : MenuType.GENERIC_9x6,
+		super(menuTypeFor(rows),
 				syncId, playerInventory, container, rows);
 		this.readOnly = readOnly;
 		this.takeOnly = takeOnly;
