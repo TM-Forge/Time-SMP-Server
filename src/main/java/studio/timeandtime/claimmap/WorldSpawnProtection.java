@@ -666,11 +666,16 @@ public final class WorldSpawnProtection {
 			BlockPos pGround = new BlockPos(rx, surfaceY, rz);
 			BlockState groundState = chunk.getBlockState(pGround);
 
-			if (groundState.is(Blocks.WATER) || groundState.is(Blocks.LAVA)
-					|| groundState.is(Blocks.FIRE) || groundState.is(Blocks.MAGMA_BLOCK)
-					|| groundState.is(Blocks.CACTUS) || groundState.is(Blocks.SEAGRASS)
-					|| groundState.is(Blocks.KELP) || groundState.is(Blocks.TALL_SEAGRASS)) {
+			if (groundState.is(Blocks.LAVA) || groundState.is(Blocks.FIRE)
+					|| groundState.is(Blocks.MAGMA_BLOCK) || groundState.is(Blocks.CACTUS)) {
 				continue;
+			}
+			// Water is a landing, not a miss: stand on the surface and swim.
+			// The roll used to be rejected here, which pushed the search back
+			// toward the origin every time the box held an ocean.
+			if (groundState.is(Blocks.WATER) || groundState.is(Blocks.SEAGRASS)
+					|| groundState.is(Blocks.KELP) || groundState.is(Blocks.TALL_SEAGRASS)) {
+				return new BlockPos(rx, surfaceY + 1, rz);
 			}
 
 			if (!groundState.isSolid()) {
