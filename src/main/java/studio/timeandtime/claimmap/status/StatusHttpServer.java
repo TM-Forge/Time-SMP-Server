@@ -13,7 +13,6 @@ import studio.timeandtime.claimmap.AuditLog;
 import studio.timeandtime.claimmap.ClaimMap;
 import studio.timeandtime.claimmap.ClaimMapConfig;
 import studio.timeandtime.claimmap.Money;
-import studio.timeandtime.claimmap.TWhiteCommand;
 import studio.timeandtime.claimmap.Threads;
 
 import java.io.IOException;
@@ -258,7 +257,6 @@ public final class StatusHttpServer {
 				case "/integrations", "/integrations.html" -> send(exchange, 200, HTML, page("integrations"));
 				case "/about", "/about.html" -> send(exchange, 200, HTML, page("about"));
 				case "/admin", "/admin.html" -> send(exchange, 200, HTML, page("admin"));
-				case "/api/admin/whitelist" -> send(exchange, 200, JSON, adminWhitelistJson());
 				case "/api/admin/prices" -> send(exchange, 200, JSON, adminPricesJson());
 				case "/api/admin/economy" -> send(exchange, 200, JSON, adminEconomyJson());
 				case "/api/status" -> send(exchange, 200, JSON, collector.statusJson());
@@ -561,40 +559,6 @@ public final class StatusHttpServer {
 				send(exchange, reply.status(), JSON, reply.json());
 				break;
 			}
-			case "/api/admin/whitelist/add" -> {
-				String name = stringField(body, "name");
-				if (name.isBlank()) {
-					auditWrite(action, path, ip, false, "missing name");
-					send(exchange, 400, JSON, "{\"ok\":false,\"message\":\"missing name\"}");
-					break;
-				}
-				TWhiteCommand.WebResult r = onServer(() -> {
-					MinecraftServer srv = ClaimMap.getServer();
-					return TWhiteCommand.addName(srv, name);
-				});
-				boolean ok = r != null && r.ok();
-				auditWrite(action, path, ip, ok, ok ? null : (r == null ? "server unavailable" : r.message()));
-				send(exchange, ok ? 200 : 409, JSON,
-						"{\"ok\":" + ok + ",\"message\":\"" + jsonEscape(r == null
-								? "เซิร์ฟเวอร์ยังไม่พร้อม" : r.message()) + "\"}");
-			}
-			case "/api/admin/whitelist/remove" -> {
-				String name = stringField(body, "name");
-				if (name.isBlank()) {
-					auditWrite(action, path, ip, false, "missing name");
-					send(exchange, 400, JSON, "{\"ok\":false,\"message\":\"missing name\"}");
-					break;
-				}
-				TWhiteCommand.WebResult r = onServer(() -> {
-					MinecraftServer srv = ClaimMap.getServer();
-					return TWhiteCommand.removeName(srv, name);
-				});
-				boolean ok = r != null && r.ok();
-				auditWrite(action, path, ip, ok, ok ? null : (r == null ? "server unavailable" : r.message()));
-				send(exchange, ok ? 200 : 409, JSON,
-						"{\"ok\":" + ok + ",\"message\":\"" + jsonEscape(r == null
-								? "เซิร์ฟเวอร์ยังไม่พร้อม" : r.message()) + "\"}");
-			}
 			case "/api/admin/announce" -> {
 				String prefix = stringField(body, "prefix");
 				String message = stringField(body, "message");
@@ -656,19 +620,6 @@ public final class StatusHttpServer {
 		details.put("path", path);
 		if (reason != null) details.put("reason", reason);
 		log.write("web:" + ip, action, details, ip, ok);
-	}
-
-	/** Lists the effective whitelist (server whitelist + twhite.txt) for the admin page. */
-	private String adminWhitelistJson() {
-		MinecraftServer srv = ClaimMap.getServer();
-		JsonObject out = new JsonObject();
-		out.addProperty("live", srv != null);
-		List<String> names = srv == null ? new ArrayList<>() : TWhiteCommand.whitelistNames(srv);
-		names.sort(String.CASE_INSENSITIVE_ORDER);
-		JsonArray arr = new JsonArray();
-		for (String name : names) arr.add(name);
-		out.add("names", arr);
-		return out.toString();
 	}
 
 	/**
@@ -770,7 +721,7 @@ public final class StatusHttpServer {
 
 	/**
 	 * Runs {@code task} on the Minecraft server thread and waits (up to 5s) for
-	 * its result, so whitelist mutations never race the main thread. Returns
+	 * its result, so admin writes never race the main thread. Returns
 	 * {@code null} when the server is unavailable or the task times out/fails;
 	 * callers treat that as a server-not-ready error.
 	 */
@@ -818,8 +769,6 @@ public final class StatusHttpServer {
 	private static String writeAction(String path) {
 		if ("/api/admin/ping".equals(path)) return "web.ping";
 		if ("/api/mods/update".equals(path)) return "web.mods.update";
-		if ("/api/admin/whitelist/add".equals(path)) return "web.whitelist.add";
-		if ("/api/admin/whitelist/remove".equals(path)) return "web.whitelist.remove";
 		if ("/api/admin/announce".equals(path)) return "web.announce";
 		String clean = path.replaceAll("[^A-Za-z0-9/_-]", "");
 		if (clean.startsWith("/")) clean = clean.substring(1);

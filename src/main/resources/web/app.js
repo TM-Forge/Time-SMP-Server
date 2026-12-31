@@ -1723,58 +1723,6 @@
     });
   }
 
-  /* ---------------- admin: whitelist (web-only) ---------------- */
-
-  function fetchAdminWhitelist() {
-    fetch(withToken("/api/admin/whitelist"), { cache: "no-store" })
-      .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
-      .then(renderAdminWhitelist)
-      .catch(function () {
-        setHTML("admin-wl-body", '<tr><td colspan="3" class="muted-cell">โหลดรายชื่อไม่ได้</td></tr>');
-      });
-  }
-
-  function renderAdminWhitelist(d) {
-    var names = (d && d.names) || [];
-    setText("admin-wl-meta", ((d && d.live) ? "" : "เซิร์ฟเวอร์ยังไม่พร้อม · ") + names.length + " ชื่อ");
-    if (!names.length) {
-      setHTML("admin-wl-body", '<tr><td colspan="3" class="muted-cell">(ว่าง)</td></tr>');
-      return;
-    }
-    var rows = names.map(function (n, i) {
-      return '<tr><td class="muted-cell">' + (i + 1) + '</td><td>' + esc(n) + '</td>'
-        + '<td><button type="button" class="btn danger" data-wl-remove="' + esc(n) + '">ลบ</button></td></tr>';
-    }).join("");
-    setHTML("admin-wl-body", rows);
-  }
-
-  function adminWhitelistAdd() {
-    var input = $("admin-wl-name");
-    var name = input ? input.value.trim() : "";
-    if (!name) { setMsg("admin-wl-msg", "กรอกชื่อก่อน", "err"); return; }
-    adminPost("/api/admin/whitelist/add", { name: name }).then(function (d) {
-      if (d.status === 200 && d.body && d.body.ok) {
-        setMsg("admin-wl-msg", (d.body.message || "เพิ่มแล้ว"), "ok");
-        if (input) input.value = "";
-        fetchAdminWhitelist();
-      } else {
-        setMsg("admin-wl-msg", adminError(d) + (d.body && d.body.message ? " — " + d.body.message : ""), "err");
-      }
-    }).catch(function () { setMsg("admin-wl-msg", "เชื่อมต่อไม่สําเร็จ", "err"); });
-  }
-
-  function adminWhitelistRemove(name) {
-    if (!window.confirm("ลบ \"" + name + "\" ออกจาก whitelist?")) return;
-    adminPost("/api/admin/whitelist/remove", { name: name }).then(function (d) {
-      if (d.status === 200 && d.body && d.body.ok) {
-        setMsg("admin-wl-msg", (d.body.message || "ลบแล้ว"), "ok");
-        fetchAdminWhitelist();
-      } else {
-        setMsg("admin-wl-msg", adminError(d) + (d.body && d.body.message ? " — " + d.body.message : ""), "err");
-      }
-    }).catch(function () { setMsg("admin-wl-msg", "เชื่อมต่อไม่สําเร็จ", "err"); });
-  }
-
   /* ---------------- admin: prices ---------------- */
 
   function fetchAdminPrices() {
@@ -1824,17 +1772,6 @@
   function bindAdminControls() {
     var prReload = $("admin-pr-reload");
     if (prReload) prReload.addEventListener("click", fetchAdminPrices);
-    var add = $("admin-wl-add");
-    if (add) add.addEventListener("click", adminWhitelistAdd);
-    var reload = $("admin-wl-reload");
-    if (reload) reload.addEventListener("click", fetchAdminWhitelist);
-    var wlName = $("admin-wl-name");
-    if (wlName) wlName.addEventListener("keydown", function (e) { if (e.key === "Enter") adminWhitelistAdd(); });
-    var wlBody = $("admin-wl-body");
-    if (wlBody) wlBody.addEventListener("click", function (e) {
-      var t = e.target && e.target.closest ? e.target.closest("[data-wl-remove]") : null;
-      if (t) adminWhitelistRemove(t.getAttribute("data-wl-remove"));
-    });
     var anSend = $("admin-an-send");
     if (anSend) anSend.addEventListener("click", adminAnnounce);
     var anMsg = $("admin-an-message");
@@ -2060,7 +1997,6 @@
     } else if (PAGE === "admin") {
       bindAdminControls();
       fetchAdminPrices();
-      fetchAdminWhitelist();
     }
   }
 

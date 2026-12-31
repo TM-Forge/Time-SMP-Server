@@ -14,36 +14,6 @@
 
   <div class="admin-shell">
 
-  <section class="block anchor" id="whitelist">
-    <div class="block-head"><h2>Whitelist (TWhite)</h2><span class="muted">เพิ่ม/ลบชื่อด้วยตัวพิมพ์ที่ต้องการ — เหมือนคำสั่ง <code>/twhite</code> ในเกม</span></div>
-    <div class="panel">
-      <div class="admin-form">
-        <label class="admin-field">
-          <span>ชื่อผู้เล่น (คงตัวพิมพ์)</span>
-          <input class="inp" id="admin-wl-name" type="text" placeholder="ชื่อผู้เล่น" autocomplete="off">
-        </label>
-        <div class="admin-actions">
-          <button type="button" class="btn accent" id="admin-wl-add">เพิ่มเข้า whitelist</button>
-          <button type="button" class="btn" id="admin-wl-reload">โหลดใหม่</button>
-        </div>
-      </div>
-      <div class="sales-top">
-        <div class="muted" id="admin-wl-meta">กำลังโหลด...</div>
-      </div>
-      <div class="admin-msg" id="admin-wl-msg"></div>
-      <div class="tbl-wrap" style="max-height:420px">
-        <table class="tbl" id="admin-wl-table">
-          <thead><tr><th>#</th><th>ชื่อ (ตัวพิมพ์ตามที่ตั้ง)</th><th></th></tr></thead>
-          <tbody id="admin-wl-body"><tr><td colspan="3" class="muted-cell">กำลังโหลด...</td></tr></tbody>
-        </table>
-      </div>
-      <div class="note">
-        รายชื่อรวมจาก <code>whitelist.json</code> ของเซิร์ฟเวอร์ + <code>config/timesmp/twhite.txt</code>
-        — การเพิ่ม/ลบจะบันทึกทั้งสองที่ (คงตัวพิมพ์ใหญ่-เล็ก) และมีผลทันทีโดยไม่ต้องรีสตาร์ท
-      </div>
-    </div>
-  </section>
-
   <section class="block anchor" id="announce">
     <div class="block-head"><h2>ส่งข้อความเข้าเซิร์ฟเวอร์</h2><span class="muted">ข้อความจะขึ้นแชทให้ผู้เล่นออนไลน์เห็น พร้อมคำนำหน้า</span></div>
     <div class="panel">
