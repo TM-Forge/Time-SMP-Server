@@ -61,6 +61,14 @@ public final class WorldSpawnProtection {
 	private final Map<UUID, PendingLobbyTeleport> pendingLobbyTeleports = new ConcurrentHashMap<>();
 	/** Where each player's latest death happened: shown in the respawn chat notice. */
 	private final Map<UUID, DeathSpot> deathSpots = new ConcurrentHashMap<>();
+	/**
+	 * Last lobby-entry notice per player. Entering the lobby runs two deferred
+	 * teleports (the spawn-align one and the level-change one), each of which
+	 * would otherwise say "คุณกลับมาที่ Lobby" — a death therefore announced
+	 * itself twice. Anything repeated inside the window is the same entry.
+	 */
+	private static final Map<UUID, Long> lastLobbyNoticeAt = new ConcurrentHashMap<>();
+	private static final long LOBBY_NOTICE_COOLDOWN_MS = 5000L;
 
 	private record DeathSpot(BlockPos pos, String worldLabel) {
 	}
@@ -139,6 +147,7 @@ public final class WorldSpawnProtection {
 				lobbyTeleportRetryUntil.remove(player.getUUID());
 				pendingLobbyTeleports.remove(player.getUUID());
 				deathSpots.remove(player.getUUID());
+				lastLobbyNoticeAt.remove(player.getUUID());
 				var wm = ClaimMap.instance() != null ? ClaimMap.instance().worldManager() : null;
 				if (wm != null) {
 					wm.recordPlayerCurrentWorldPosition(player);
@@ -212,8 +221,10 @@ public final class WorldSpawnProtection {
 					clearProtection(newPlayer);
 					newPlayer.setYRot(lobbyYaw());
 					newPlayer.setXRot(lobbyPitch());
-					newPlayer.sendSystemMessage(Component.literal(
-							"§a[Lobby] คุณเกิดใหม่ที่ Lobby (พิมพ์ §f/main §aเพื่อไปโลกหลัก)"));
+					// Routed through the entry notice: the level change this
+					// respawn causes schedules the same notice a moment later,
+					// and the cooldown keeps it down to one line.
+					sendLobbyEntryNotice(newPlayer, false);
 					return;
 				}
 				scheduleLobbyTeleport(newPlayer.level().getServer(), newPlayer.getUUID(), false,
@@ -512,6 +523,10 @@ public final class WorldSpawnProtection {
 	 */
 	private static void sendLobbyEntryNotice(ServerPlayer player, boolean firstTime) {
 		if (player == null) return;
+		long now = System.currentTimeMillis();
+		Long prev = lastLobbyNoticeAt.get(player.getUUID());
+		if (prev != null && now - prev < LOBBY_NOTICE_COOLDOWN_MS) return;
+		lastLobbyNoticeAt.put(player.getUUID(), now);
 		if (firstTime) {
 			player.sendSystemMessage(Component.literal("§a[Lobby] ยินดีต้อนรับสู่เซิร์ฟเวอร์! พิมพ์ §f/main §aเพื่อเดินทางเข้าสู่โลกหลัก"));
 		} else {

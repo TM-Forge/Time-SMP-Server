@@ -1331,11 +1331,12 @@ public final class WorldManager {
 		if (s == null) return;
 		// Read the last remembered world FIRST: recording the current spot before
 		// the read would make /main from the Nether/End return to the very spot
-		// the player is already standing in. From the lobby there is no "spot to
-		// return to": /main always drops a fresh random position in the main
-		// world (the old random-spawn behaviour), and recordPlayerCurrentWorldPosition
-		// ignores the lobby anyway, so the remembered position survives the read.
-		MainWorldPos saved = isLobby(player.level()) ? null : mainWorldPositions.get(player.getUUID());
+		// the player is already standing in. From the lobby this returns to the
+		// position remembered when the player left that world (logout, /main
+		// from another dimension, the periodic capture) — and is null, i.e. a
+		// fresh random drop, only when nothing was remembered, which is exactly
+		// the case after a death (the death spot is cleared on purpose).
+		MainWorldPos saved = mainWorldPositions.get(player.getUUID());
 		// Remember where the player is now (for the next time they leave for lobby)
 		recordPlayerCurrentWorldPosition(player);
 		ServerLevel targetLevel = null;
