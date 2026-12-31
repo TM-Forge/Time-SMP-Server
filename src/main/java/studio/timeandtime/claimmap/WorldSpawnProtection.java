@@ -403,9 +403,12 @@ public final class WorldSpawnProtection {
 				double dy = player.getY() - safe.getY();
 				if (dx * dx + dz * dz < 9.0 && Math.abs(dy) < 6.0) {
 					// Already standing at the spawn: still align the view so
-					// every lobby entry faces the house.
+					// every lobby entry faces the house. The login mixin drops
+					// players exactly here, so the entry notice has to fire on
+					// this path too — teleportToLobbySpawn below never runs.
 					player.setYRot(lobbyYaw());
 					player.setXRot(lobbyPitch());
+					sendLobbyEntryNotice(player, pending.firstTime());
 					continue;
 				}
 			}
@@ -483,10 +486,22 @@ public final class WorldSpawnProtection {
 		if (ClaimMap.instance() != null && ClaimMap.instance().spawnProtection() != null) {
 			ClaimMap.instance().spawnProtection().clearProtection(moved);
 		}
+		sendLobbyEntryNotice(moved, firstTime);
+	}
+
+	/**
+	 * The chat notice shown when a player lands in the lobby — on every login
+	 * ({@code firstTime} marks the very first join) and on the way back via
+	 * {@code /lobby}. Sent from both lobby-entry paths because the login mixin
+	 * places the player exactly at the spawn, where the deferred teleport
+	 * short-circuits before reaching {@link #teleportToLobbySpawn}.
+	 */
+	private static void sendLobbyEntryNotice(ServerPlayer player, boolean firstTime) {
+		if (player == null) return;
 		if (firstTime) {
-			moved.sendSystemMessage(Component.literal("§a[Lobby] ยินดีต้อนรับสู่เซิร์ฟเวอร์! พิมพ์ §f/main §aเพื่อเดินทางเข้าสู่โลกหลัก"));
+			player.sendSystemMessage(Component.literal("§a[Lobby] ยินดีต้อนรับสู่เซิร์ฟเวอร์! พิมพ์ §f/main §aเพื่อเดินทางเข้าสู่โลกหลัก"));
 		} else {
-			moved.sendSystemMessage(Component.literal("§a[Lobby] คุณกลับมาที่ Lobby — พิมพ์ §f/main §aเข้าสู่โลกหลัก"));
+			player.sendSystemMessage(Component.literal("§a[Lobby] คุณกลับมาที่ Lobby — พิมพ์ §f/main §aเข้าสู่โลกหลัก"));
 		}
 	}
 
