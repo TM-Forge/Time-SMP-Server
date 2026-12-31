@@ -31,7 +31,9 @@
 		"InfestedSpawnCapMixin",
 		"ChunkMapLevelAccessor",
 		"ChunkMapDistanceManagerAccessor",
-		"PlayerTicketBorderMixin"
+		"PlayerTicketBorderMixin",
+		"FlintAndSteelBorderMixin",
+		"FireChargeBorderMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
