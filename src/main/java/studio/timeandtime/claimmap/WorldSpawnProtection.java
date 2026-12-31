@@ -59,6 +59,12 @@ public final class WorldSpawnProtection {
 	private final Map<UUID, Long> lobbyTeleportRetryUntil = new ConcurrentHashMap<>();
 	/** Deferred lobby teleports: run only after the player has been fully added to the world. */
 	private final Map<UUID, PendingLobbyTeleport> pendingLobbyTeleports = new ConcurrentHashMap<>();
+	/** Where each player's latest death happened: shown in the respawn chat notice. */
+	private final Map<UUID, DeathSpot> deathSpots = new ConcurrentHashMap<>();
+
+	private record DeathSpot(BlockPos pos, String worldLabel) {
+	}
+
 	private record PendingLobbyTeleport(long dueTick, boolean firstTime) {
 	}
 
@@ -132,6 +138,7 @@ public final class WorldSpawnProtection {
 			if (player != null) {
 				lobbyTeleportRetryUntil.remove(player.getUUID());
 				pendingLobbyTeleports.remove(player.getUUID());
+				deathSpots.remove(player.getUUID());
 				var wm = ClaimMap.instance() != null ? ClaimMap.instance().worldManager() : null;
 				if (wm != null) {
 					wm.recordPlayerCurrentWorldPosition(player);
@@ -151,11 +158,15 @@ public final class WorldSpawnProtection {
 			if (entity instanceof ServerPlayer player) {
 				var wm = ClaimMap.instance() != null ? ClaimMap.instance().worldManager() : null;
 				if (wm != null) wm.clearPlayerWorldPositionOnDeath(player);
+				// The entity still stands at the death spot when this fires, so
+				// remember it here for the respawn notice in chat.
+				deathSpots.put(player.getUUID(), new DeathSpot(player.blockPosition(),
+						studio.timeandtime.claimmap.world.WorldLabels.label(player.level())));
 			}
 		});
 
-		// 3. On Player Respawn: bed first, then a random spot in the main world,
-		// and the lobby only when the brand has no main world.
+		// 3. On Player Respawn: the bed when there is one, the lobby otherwise —
+		// never a random main-world spot.
 		//
 		// Vanilla has already resolved the bed by this point: when it is missing
 		// the newly spawned player carries a respawn config flagged
@@ -169,10 +180,19 @@ public final class WorldSpawnProtection {
 			boolean alreadyAtLobbySpawn = newPlayer.level() == lobby && safe != null
 					&& nearLobbySpawn(newPlayer, safe);
 
+			// Death point in chat: shown on every respawn path, bed included.
+			DeathSpot spot = deathSpots.remove(newPlayer.getUUID());
+			if (spot != null) {
+				newPlayer.sendSystemMessage(Component.literal(
+						"§c[ตาย] §7จุดตาย: §fX: §b" + spot.pos().getX()
+								+ " §fY: §b" + spot.pos().getY()
+								+ " §fZ: §b" + spot.pos().getZ()
+								+ " §7(§f" + spot.worldLabel() + "§7)"));
+			}
+
 			RespawnChoice.Kind kind = RespawnChoice.decide(
 					newPlayer.getRespawnConfig() != null,
-					newPlayer.level() == lobby && !alreadyAtLobbySpawn && hasLobby,
-					newPlayer.level().getServer().overworld() != null);
+					newPlayer.level() == lobby && !alreadyAtLobbySpawn && hasLobby);
 
 			if (kind == RespawnChoice.Kind.BED) {
 				// Vanilla placed the player at their bed; nothing to move.
@@ -180,13 +200,7 @@ public final class WorldSpawnProtection {
 				return;
 			}
 
-			if (kind == RespawnChoice.Kind.RANDOM_MAIN_WORLD) {
-				ServerLevel overworld = newPlayer.level().getServer().overworld();
-				newPlayer.level().getServer().execute(() -> randomSpawnPlayer(newPlayer, overworld, false));
-				return;
-			}
-
-			// Lobby-only setup: keep the existing flow untouched.
+			// No usable respawn point: the lobby, always.
 			if (hasLobby && lobby != null) {
 				if (alreadyAtLobbySpawn) {
 					// Vanilla respawned directly into the lobby; no level-change

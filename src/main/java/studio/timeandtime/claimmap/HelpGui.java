@@ -66,7 +66,7 @@ public final class HelpGui {
 					"ฟรี", "ไม่มี", "/help sethome", List.of("main"));
 			case "main" -> new CommandInfo("main", "พื้นฐาน",
 					List.of("/main"),
-					"วาร์ปกลับโลกหลัก (main) ณ ตำแหน่งเดิมของคุณ",
+					"วาร์ปเข้าสู่โลกหลัก — จาก Lobby จะสุ่มจุดปลอดภัยในโลกหลัก",
 					"ฟรี", "รอวาร์ป 5 วินาที", "/main", List.of("lobby"));
 			case "lobby" -> new CommandInfo("lobby", "พื้นฐาน",
 					List.of("/lobby"),
