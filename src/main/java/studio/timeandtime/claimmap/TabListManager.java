@@ -23,7 +23,7 @@ import java.util.UUID;
  * or {@code §b[world] §fName}; the list order puts every player of the same
  * world next to each other (lobby first, then main, then the rest). Vanilla only
  * refreshes a player's list entry on join, so the entry is re-broadcast whenever
- * the label changes (for example after a /wo warp) and periodically to undo any
+ * the label changes (for example after a /main warp) and periodically to undo any
  * vanilla refresh that would otherwise drop the world prefix.
  *
  * <p>26.3's {@code ServerPlayer#getTabListDisplayName}/{@code getTabListOrder}

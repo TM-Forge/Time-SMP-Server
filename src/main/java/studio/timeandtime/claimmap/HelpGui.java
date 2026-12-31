@@ -169,17 +169,12 @@ public final class HelpGui {
 				)));
 
 		// ---- zone 1: basics ------------------------------------------------
-		container.setItem(10, zoneButton(GuiButtons.HELP, "§f§lพื้นฐาน",
+		container.setItem(12, zoneButton(GuiButtons.HELP, "§f§lพื้นฐาน",
 				List.of(
 						Component.literal("§e/help §7- เปิดคู่มือนี้"),
 						Component.literal("§e/help <คำสั่ง> §7- ดูรายละเอียดคำสั่ง"),
 						Component.literal("§8[คลิก] ดูรายละเอียด /help"))));
-		container.setItem(12, zoneButton(GuiButtons.WARP, "§b§lเลือกโลก §f(/wo)",
-				List.of(
-						Component.literal("§e/wo §7- เปิดเมนูเลือกโลก"),
-						Component.literal("§e/wo <คำค้น> §7- ค้นหาโลก"),
-						Component.literal("§8[คลิก] เปิดเมนูเลือกโลก"))));
-		container.setItem(14, zoneButton(GuiButtons.WARP, "§a§lกลับโลกหลัก §f(/main)",
+		container.setItem(14, zoneButton(GuiButtons.WARP, "§a§lเข้าสู่โลกหลัก §f(/main)",
 				List.of(
 						Component.literal("§e/main §7- วาร์ปกลับโลกหลัก"),
 						Component.literal("§7ค่าใช้จ่าย: §aฟรี §7| คูลดาวน์: §e5 วินาที"),
@@ -310,7 +305,7 @@ public final class HelpGui {
 				container,
 				(slotIndex, button, clickedStack, sp) -> {
 					switch (slotIndex) {
-						case 10 -> openDetail(sp, "help", config);
+						case 12 -> openDetail(sp, "help", config);
 						case 14 -> openDetail(sp, "main", config);
 						case 18 -> openDetail(sp, "pay", config);
 						case 20 -> runCommand(sp, "price");

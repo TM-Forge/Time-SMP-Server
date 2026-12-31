@@ -50,14 +50,6 @@ public final class WorldSpawnProtection {
 	 * player, which surfaces as "Tried to update ServerPlayer ... when not in map".
 	 */
 	private static final long LOBBY_TELEPORT_DELAY_TICKS = 5L;
-	/**
-	 * Wait this many ticks after a player is first seen in the lobby before
-	 * auto-opening the {@code /wo} world picker. The delay lets the deferred
-	 * lobby teleport land the player on the exact spawn first, so the open
-	 * packet is not dropped during the level change / chunk load.
-	 */
-	private static final long LOBBY_PICKER_DELAY_TICKS = 20L;
-
 	private final Path file;
 	private final Set<UUID> spawnedPlayers = new HashSet<>();
 	private final Map<UUID, Long> protectedUntil = new ConcurrentHashMap<>();
@@ -67,11 +59,6 @@ public final class WorldSpawnProtection {
 	private final Map<UUID, Long> lobbyTeleportRetryUntil = new ConcurrentHashMap<>();
 	/** Deferred lobby teleports: run only after the player has been fully added to the world. */
 	private final Map<UUID, PendingLobbyTeleport> pendingLobbyTeleports = new ConcurrentHashMap<>();
-	/** Players already shown the automatic {@code /wo} picker during their current lobby visit. */
-	private final Set<UUID> lobbyPickerShown = new HashSet<>();
-	/** Pending automatic {@code /wo} picker opens: player -> server tick at which to open. */
-	private final Map<UUID, Long> lobbyPickerDue = new ConcurrentHashMap<>();
-
 	private record PendingLobbyTeleport(long dueTick, boolean firstTime) {
 	}
 
@@ -145,8 +132,6 @@ public final class WorldSpawnProtection {
 			if (player != null) {
 				lobbyTeleportRetryUntil.remove(player.getUUID());
 				pendingLobbyTeleports.remove(player.getUUID());
-				lobbyPickerShown.remove(player.getUUID());
-				lobbyPickerDue.remove(player.getUUID());
 				var wm = ClaimMap.instance() != null ? ClaimMap.instance().worldManager() : null;
 				if (wm != null) {
 					wm.recordPlayerCurrentWorldPosition(player);
@@ -314,7 +299,6 @@ public final class WorldSpawnProtection {
 		// The lobby sweep only uses the player list and a Y check; 4x a second is
 		// plenty and keeps it off the tick path for every online player.
 		if (server != null && server.getTickCount() % 5 == 0) {
-			long serverTick = ClaimMap.getServer().getTickCount();
 			for (ServerPlayer player : java.util.List.copyOf(ClaimMap.getServer().getPlayerList().getPlayers())) {
 				if (studio.timeandtime.claimmap.world.WorldManager.isLobby(player.level())) {
 					// Hunger is no longer refilled in the lobby: the food bar drops in
@@ -330,30 +314,6 @@ public final class WorldSpawnProtection {
 								Set.of(), lobbyYaw(), lobbyPitch(), true);
 						ActionBar.send(player, "§e[Lobby] คุณตกนอกแมพ ระบบดึงกลับจุดเกิดให้แล้ว");
 					}
-					// Queue the /wo world picker once per lobby visit. The open
-					// is deferred so it lands after the login teleport has
-					// aligned the player on the lobby spawn, and it re-queues
-					// instead of firing while another screen is open.
-					UUID pickerId = player.getUUID();
-					if (!lobbyPickerShown.contains(pickerId) && !lobbyPickerDue.containsKey(pickerId)) {
-						lobbyPickerDue.put(pickerId, serverTick + 40L);
-					}
-					Long pickerDue = lobbyPickerDue.get(pickerId);
-					if (pickerDue != null && serverTick >= pickerDue) {
-						if (player.hasContainerOpen()) {
-							// Something else is on screen; try again shortly.
-							lobbyPickerDue.put(pickerId, serverTick + 40L);
-						} else {
-							lobbyPickerDue.remove(pickerId);
-							lobbyPickerShown.add(pickerId);
-							WorldPickerGui.open(player);
-						}
-					}
-				} else {
-					// Reset so the picker is shown again the next time this
-					// player enters the lobby.
-					lobbyPickerShown.remove(player.getUUID());
-					lobbyPickerDue.remove(player.getUUID());
 				}
 			}
 		}
@@ -408,13 +368,6 @@ public final class WorldSpawnProtection {
 			}
 		}
 	}
-
-	/**
-	 * Auto-opens the {@code /wo} world picker once per lobby visit. Every lobby
-	 * route (login, respawn, dimension change, {@code /lobby}) ends up with the
-	 * player standing in the lobby, so a single tick-side check covers them all.
-	 * The open is delayed a little so it lands after the deferred lobby teleport.
-	 */
 
 	/** Queues a lobby teleport after the player has been fully added to the server. */
 	private void scheduleLobbyTeleport(net.minecraft.server.MinecraftServer server, UUID uuid,
@@ -533,7 +486,7 @@ public final class WorldSpawnProtection {
 		if (firstTime) {
 			moved.sendSystemMessage(Component.literal("§a[Lobby] ยินดีต้อนรับสู่เซิร์ฟเวอร์! พิมพ์ §f/main §aเพื่อเดินทางเข้าสู่โลกหลัก"));
 		} else {
-			moved.sendSystemMessage(Component.literal("§a[Lobby] คุณกลับมาที่ Lobby (พิมพ์ §f/wo §aเพื่อไปโลกอื่น)"));
+			moved.sendSystemMessage(Component.literal("§a[Lobby] คุณกลับมาที่ Lobby — พิมพ์ §f/main §aเข้าสู่โลกหลัก"));
 		}
 	}
 
