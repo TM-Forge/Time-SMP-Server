@@ -37,11 +37,14 @@ public abstract class SleepNoSkipMixin {
 		return ServerClockManager.MoveResult.NOT_MOVED;
 	}
 
-	/** Replaces "1/2 players sleeping" with a short line without any numbers. */
+	/** Replaces "1/2 players sleeping" with a short line without any numbers.
+	 *  Only the sleepers see it — the actionbar used to pop up for everyone
+	 *  in the level the moment somebody went to bed. */
 	@Inject(method = "announceSleepStatus", at = @At("HEAD"), cancellable = true)
 	private void timesmp$sleepingMessage(CallbackInfo ci) {
 		ServerLevel self = (ServerLevel) (Object) this;
 		for (var player : java.util.List.copyOf(self.players())) {
+			if (!player.isSleeping()) continue;
 			ActionBar.send(player, "§eกำลังนอน... §7(กด Shift เพื่อตื่น)");
 		}
 		ci.cancel();

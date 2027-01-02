@@ -55,6 +55,16 @@ public abstract class PlayerListVehicleMixin {
 		// The boat stays in its chunk, at its own position, and is saved with
 		// the level; the player is saved standing where they logged out.
 		if (root != null && !root.isRemoved()) {
+			// Remember it so the return to the main world can put the player
+			// back on it — vanilla would leave them standing beside the boat.
+			if (wm != null) {
+				try {
+					wm.recordMainWorldMount(player, root);
+				} catch (RuntimeException e) {
+					ClaimMap.LOGGER.warn("[timesmp] could not record {}'s vehicle: {}",
+							player.getScoreboardName(), e.getMessage());
+				}
+			}
 			ClaimMap.LOGGER.debug("[timesmp] {} left a {} parked at {}",
 					player.getScoreboardName(), root.getType().toShortString(), root.blockPosition());
 		}

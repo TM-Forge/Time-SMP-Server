@@ -344,6 +344,11 @@ public class ClaimMap implements ModInitializer {
 			}
 		});
 		net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((p, lvl, hand, hit) -> {
+			// The lobby is a menu: no eating the decoration cake.
+			if (hit != null && lvl.getBlockState(hit.getBlockPos()).is(net.minecraft.world.level.block.Blocks.CAKE)
+					&& studio.timeandtime.claimmap.world.WorldManager.isLobby(lvl)) {
+				return net.minecraft.world.InteractionResult.FAIL;
+			}
 			if (staticEvents != null && hand == net.minecraft.world.InteractionHand.MAIN_HAND
 					&& p instanceof net.minecraft.server.level.ServerPlayer sp && hit != null) {
 				var pos = hit.getBlockPos();
@@ -370,6 +375,16 @@ public class ClaimMap implements ModInitializer {
 						// Ticks stop while the server is empty, so a frame emptied during
 						// that time is refilled here, before the joining player sees it.
 						if (lobbyDecorationGuard != null) lobbyDecorationGuard.sweepNow(srv);
+						// If the login landed straight in the main world (no lobby
+						// round-trip), the parked vehicle can be boarded right away.
+						if (worldManager != null && handler.player.level() == srv.overworld()) {
+							try {
+								worldManager.tryRemountAfterReturn(handler.player);
+							} catch (RuntimeException e) {
+								ClaimMap.LOGGER.warn("[timesmp] remount on join failed for {}: {}",
+										handler.player.getScoreboardName(), e.getMessage());
+							}
+						}
 					}
 				});
 		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register(

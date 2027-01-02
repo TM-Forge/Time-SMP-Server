@@ -156,6 +156,9 @@ public final class WorldManager {
 
 	private final Map<UUID, MainWorldPos> mainWorldPositions = new ConcurrentHashMap<>();
 	private volatile Path positionsFile;
+	/** Players who logged out while riding: vehicle id + where it was parked. */
+	private final Map<UUID, MountRecord> mainWorldMounts = new ConcurrentHashMap<>();
+	private volatile Path mountsFile;
 
 	public record WorldInfo(String name, String folder, WorldState state, boolean loaded, int players,
 			boolean present, boolean commandAvailable, String commandConflict, String error) {
@@ -278,6 +281,8 @@ public final class WorldManager {
 		}
 		this.positionsFile = directory.resolve(".main_world_positions.json");
 		loadMainWorldPositions();
+		this.mountsFile = directory.resolve(".main_world_mounts.json");
+		loadMainWorldMounts();
 		realWorld.start();
 		scanLocked();
 		if (worlds.isEmpty()) {
@@ -378,6 +383,94 @@ public final class WorldManager {
 			}
 		} catch (Exception e) {
 			LOGGER.warn("[worlds] Could not save main world positions: {}", e.getMessage());
+		}
+	}
+
+	// ----------------------------------------------------- vehicle remount
+
+	/** A vehicle the player rode at logout: id plus the spot it was parked in.
+	 *  Only main-world vehicles are recorded — the lobby round-trip would
+	 *  never find a lobby boat after the return teleport. */
+	public record MountRecord(String vehicleId, double x, double y, double z) { }
+
+	private void loadMainWorldMounts() {
+		if (mountsFile == null || !Files.exists(mountsFile)) return;
+		try {
+			JsonObject root = JsonParser.parseString(
+					Files.readString(mountsFile, StandardCharsets.UTF_8)).getAsJsonObject();
+			for (Map.Entry<String, JsonElement> e : root.entrySet()) {
+				if (!e.getValue().isJsonObject()) continue;
+				JsonObject o = e.getValue().getAsJsonObject();
+				mainWorldMounts.put(UUID.fromString(e.getKey()), new MountRecord(
+						o.get("vehicle").getAsString(),
+						o.get("x").getAsDouble(),
+						o.get("y").getAsDouble(),
+						o.get("z").getAsDouble()));
+			}
+		} catch (Exception e) {
+			LOGGER.warn("[worlds] Could not read mount records: {}", e.getMessage());
+		}
+	}
+
+	private void saveMainWorldMounts() {
+		if (mountsFile == null) return;
+		try {
+			JsonObject root = new JsonObject();
+			for (Map.Entry<UUID, MountRecord> e : mainWorldMounts.entrySet()) {
+				JsonObject o = new JsonObject();
+				o.addProperty("vehicle", e.getValue().vehicleId());
+				o.addProperty("x", e.getValue().x());
+				o.addProperty("y", e.getValue().y());
+				o.addProperty("z", e.getValue().z());
+				root.add(e.getKey().toString(), o);
+			}
+			Path tmp = mountsFile.resolveSibling(mountsFile.getFileName() + ".tmp");
+			Files.writeString(tmp, root.toString(), StandardCharsets.UTF_8);
+			try {
+				Files.move(tmp, mountsFile, StandardCopyOption.REPLACE_EXISTING,
+						StandardCopyOption.ATOMIC_MOVE);
+			} catch (AtomicMoveNotSupportedException e2) {
+				Files.move(tmp, mountsFile, StandardCopyOption.REPLACE_EXISTING);
+			}
+		} catch (Exception e) {
+			LOGGER.warn("[worlds] Could not save mount records: {}", e.getMessage());
+		}
+	}
+
+	/** Called just before a riding player is saved on logout. */
+	public void recordMainWorldMount(ServerPlayer player, Entity vehicle) {
+		if (player == null || vehicle == null) return;
+		if (vehicle.level().dimension() != Level.OVERWORLD) return;
+		mainWorldMounts.put(player.getUUID(), new MountRecord(
+				vehicle.getStringUUID(), vehicle.getX(), vehicle.getY(), vehicle.getZ()));
+		saveMainWorldMounts();
+	}
+
+	/** Puts the player back on their parked boat/minecart right after they
+	 *  return to the main world. The vehicle chunk is pulled in first (the
+	 *  return teleport just landed the player on it), then the entity is
+	 *  looked up by its saved id; if it is gone the record is kept for the
+	 *  next return rather than dropping the player mid-water. */
+	public void tryRemountAfterReturn(ServerPlayer player) {
+		if (player == null) return;
+		MountRecord rec = mainWorldMounts.get(player.getUUID());
+		if (rec == null) return;
+		MinecraftServer s = server;
+		if (s == null) return;
+		ServerLevel main = s.overworld();
+		if (player.level() != main) return;
+		try {
+			main.getChunk((int) Math.floor(rec.x()) >> 4, (int) Math.floor(rec.z()) >> 4);
+			Entity vehicle = main.getEntity(UUID.fromString(rec.vehicleId()));
+			if (vehicle == null || vehicle.isRemoved() || !vehicle.isAlive()) return;
+			if (player.startRiding(vehicle, true, false)) {
+				mainWorldMounts.remove(player.getUUID());
+				saveMainWorldMounts();
+				ActionBar.send(player, "กลับขึ้น" + vehicle.getType().toShortString() + "เดิมแล้ว");
+			}
+		} catch (Exception e) {
+			LOGGER.warn("[worlds] Could not remount {} on their vehicle: {}",
+					player.getScoreboardName(), e.getMessage());
 		}
 	}
 
@@ -1392,6 +1485,9 @@ public final class WorldManager {
 				yaw, pitch, Set.of(), TeleportTransition.PLACE_PORTAL_TICKET);
 		ServerPlayer moved = player.teleport(transition);
 		if (moved == null) throw new IllegalStateException("ย้ายผู้เล่นไม่สำเร็จ");
+		// The boat/minecart they logged out of is parked where they left it:
+		// put them back on it now that they are in the main world again.
+		tryRemountAfterReturn(moved);
 		if (moved.gameMode.getGameModeForPlayer() == GameType.ADVENTURE) {
 			moved.setGameMode(GameType.SURVIVAL);
 		}
