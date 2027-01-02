@@ -356,10 +356,21 @@ public class ClaimMap implements ModInitializer {
 					return net.minecraft.world.InteractionResult.FAIL;
 				}
 				// Placing a block goes through use-with-a-block-item; the lobby
-				// has no build phase, so that fails too (water/lava buckets and
-				// tools still work — they are not BlockItems).
+				// has no build phase, so that fails too (tools and food still
+				// work — they are not BlockItems).
 				if (!admin && p.getItemInHand(hand).getItem() instanceof net.minecraft.world.item.BlockItem) {
 					return net.minecraft.world.InteractionResult.FAIL;
+				}
+				// Buckets flood the lobby and ignition sets its wood on fire;
+				// both are "use an item", not block placement, so they need
+				// their own line here.
+				if (!admin) {
+					var held = p.getItemInHand(hand).getItem();
+					if (held instanceof net.minecraft.world.item.BucketItem
+							|| held instanceof net.minecraft.world.item.FlintAndSteelItem
+							|| held instanceof net.minecraft.world.item.FireChargeItem) {
+						return net.minecraft.world.InteractionResult.FAIL;
+					}
 				}
 			}
 			if (staticEvents != null && hand == net.minecraft.world.InteractionHand.MAIN_HAND
