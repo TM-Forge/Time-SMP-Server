@@ -66,7 +66,9 @@ public final class PriceMath {
 
 	/** Percentages accepted by the config (and required for the no-arbitrage rule). */
 	public static boolean validPercents(int sellPercent, int buyPercent) {
-		return sellPercent >= 1 && sellPercent <= 100 && buyPercent >= 100 && sellPercent < buyPercent;
+		// sell == buy is allowed: buyPrice() still returns at least sell + 0.01,
+		// so a buy-then-sell-back round trip always loses the fraction.
+		return sellPercent >= 1 && sellPercent <= 100 && buyPercent >= 100 && sellPercent <= buyPercent;
 	}
 
 	/** Scales a positive unit price by a durability fraction (0..1); 0 if broken, else at least 1. */

@@ -532,7 +532,7 @@ public final class ClaimMapConfig {
 		int sell = getInt("sellPercent", sellPercent, 1, 100);
 		int buy = getInt("buyPercent", buyPercent, 100, 100_000);
 		if (!PriceMath.validPercents(sell, buy)) {
-			ClaimMap.LOGGER.warn("[timesmp] sellPercent={} buyPercent={} is invalid (need 1<=sell<=100, buy>=100, sell<buy); "
+			ClaimMap.LOGGER.warn("[timesmp] sellPercent={} buyPercent={} is invalid (need 1<=sell<=100, buy>=100, sell<=buy); "
 					+ "falling back to 70/130", sell, buy);
 			sell = 70;
 			buy = 130;

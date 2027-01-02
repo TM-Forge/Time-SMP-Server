@@ -40,6 +40,9 @@ class PriceMathTest {
 			long sell = PriceMath.sellPrice(base, 100);
 			long buy = PriceMath.buyPrice(base, 100, 101);
 			assertTrue(buy > sell, "base " + base);
+			// equal percents (the configured 100/100) still lose on a round trip
+			long buyEqual = PriceMath.buyPrice(base, 100, 100);
+			assertTrue(buyEqual > sell, "equal percents base " + base);
 		}
 	}
 
@@ -47,7 +50,7 @@ class PriceMathTest {
 	void percentValidationRejectsUnsafeCombos() {
 		assertTrue(PriceMath.validPercents(70, 130));
 		assertTrue(PriceMath.validPercents(100, 101));
-		assertFalse(PriceMath.validPercents(100, 100), "equal percents would allow break-even loops");
+		assertTrue(PriceMath.validPercents(100, 100), "equal percents are safe: buy is always sell + 0.01");
 		assertFalse(PriceMath.validPercents(90, 80), "sell above buy is arbitrage");
 		assertFalse(PriceMath.validPercents(0, 130));
 		assertFalse(PriceMath.validPercents(101, 130));
