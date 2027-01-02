@@ -546,6 +546,18 @@ public final class StatusHttpServer {
 				send(exchange, 200, JSON, "{\"ok\":true,\"actor\":\"" + jsonEscape(actor)
 						+ "\",\"at\":" + System.currentTimeMillis() + "}");
 			}
+			case "/api/admin/prices/reload" -> {
+				var inst = ClaimMap.instance();
+				var svc = inst == null ? null : inst.prices();
+				if (svc == null) {
+					auditWrite(action, path, ip, false, "prices disabled");
+					send(exchange, 503, JSON, "{\"ok\":false,\"message\":\"prices disabled\"}");
+				} else {
+					svc.loadCache();
+					auditWrite(action, path, ip, true, null);
+					send(exchange, 200, JSON, "{\"ok\":true}");
+				}
+			}
 			case "/api/mods/update" -> {
 				ModUpdateService service = modUpdate;
 				if (service == null) {

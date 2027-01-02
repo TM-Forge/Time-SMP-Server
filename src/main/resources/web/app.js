@@ -1725,21 +1725,14 @@
 
   /* ---------------- admin: prices ---------------- */
 
-  function fetchAdminPrices() {
-    fetch(withToken("/api/admin/prices"), { cache: "no-store" })
-      .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
-      .then(function (d) {
-        var when = d.updatedAt ? new Date(d.updatedAt).toLocaleString("th-TH") : "—";
-        var badge = d.stale ? " · เก่า" : " · ปัจจุบัน";
-        setText("admin-pr-meta",
-          (d.items || 0) + " ไอเท็ม · สกุล " + (d.currency || "-")
-          + " · ขาย " + d.sellPercent + "% / ซื้อ " + d.buyPercent + "%"
-          + " · อัปเดต " + when + badge);
-        setMsg("admin-pr-msg", d.stale
-          ? "ตารางราคาไม่ได้รับการรีเฟรชมานานกว่าหนึ่งชั่วโมง"
-          : "", d.stale ? "err" : "");
-      })
-      .catch(function () { setText("admin-pr-meta", "โหลดสถานะราคาไม่ได้"); });
+  function reloadPrices() {
+    adminPost("/api/admin/prices/reload", {}).then(function (d) {
+      var ok = d.status === 200 && d.body && d.body.ok;
+      setMsg("admin-pr-msg", ok ? "โหลดตารางราคาจากไฟล์ใหม่แล้ว"
+        : ((d.body && d.body.message) || "โหลดไม่ได้"), ok ? "ok" : "err");
+    }).catch(function () {
+      setMsg("admin-pr-msg", "โหลดไม่ได้", "err");
+    });
   }
 
   function adminAnnounce() {
@@ -1771,7 +1764,7 @@
 
   function bindAdminControls() {
     var prReload = $("admin-pr-reload");
-    if (prReload) prReload.addEventListener("click", fetchAdminPrices);
+    if (prReload) prReload.addEventListener("click", reloadPrices);
     var anSend = $("admin-an-send");
     if (anSend) anSend.addEventListener("click", adminAnnounce);
     var anMsg = $("admin-an-message");
