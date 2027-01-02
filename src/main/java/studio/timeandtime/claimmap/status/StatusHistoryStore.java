@@ -888,7 +888,11 @@ public final class StatusHistoryStore {
 	}
 
 	private static int defaultStep(long rangeMs) {
-		if (rangeMs <= HOUR_MS) return 30;
+		// One bucket per history sample: the store writes every 60s, so a 30s
+		// step for 1h produced [value, null, value, null, ...] and every point
+		// sat isolated (drawChart only moveTo's an isolated point) - the 1h
+		// chart looked empty. 60s lines the buckets up with the samples.
+		if (rangeMs <= HOUR_MS) return 60;
 		if (rangeMs <= 6 * HOUR_MS) return 180;
 		if (rangeMs <= DAY_MS) return 600;
 		return 3_600;

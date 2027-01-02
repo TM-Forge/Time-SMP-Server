@@ -27,6 +27,8 @@
 		"BlockPlaceCountMixin",
 		"PlayerListFullRelayMixin",
 		"SleepNoSkipMixin",
+		"LobbyTrampleMixin",
+		"LobbyExplosionMixin",
 		"CombatPortalEscapeMixin",
 		"InfestedSpawnCapMixin",
 		"ChunkMapLevelAccessor",

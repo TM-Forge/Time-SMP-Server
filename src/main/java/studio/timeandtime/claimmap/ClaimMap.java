@@ -343,11 +343,24 @@ public class ClaimMap implements ModInitializer {
 						state.getBlock().getDescriptionId());
 			}
 		});
+		net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.BEFORE.register((lvl, p, pos, state, entity) -> {
+			// The lobby is a menu: nobody builds or digs there (admins in
+			// creative still arrange it). Outside the lobby, vanilla rules.
+			if (p instanceof net.minecraft.server.level.ServerPlayer sp && sp.isCreative()) return true;
+			return !studio.timeandtime.claimmap.world.WorldManager.isLobby(lvl);
+		});
 		net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((p, lvl, hand, hit) -> {
-			// The lobby is a menu: no eating the decoration cake.
-			if (hit != null && lvl.getBlockState(hit.getBlockPos()).is(net.minecraft.world.level.block.Blocks.CAKE)
-					&& studio.timeandtime.claimmap.world.WorldManager.isLobby(lvl)) {
-				return net.minecraft.world.InteractionResult.FAIL;
+			if (hit != null && studio.timeandtime.claimmap.world.WorldManager.isLobby(lvl)) {
+				boolean admin = p instanceof net.minecraft.server.level.ServerPlayer sp && sp.isCreative();
+				if (!admin && lvl.getBlockState(hit.getBlockPos()).is(net.minecraft.world.level.block.Blocks.CAKE)) {
+					return net.minecraft.world.InteractionResult.FAIL;
+				}
+				// Placing a block goes through use-with-a-block-item; the lobby
+				// has no build phase, so that fails too (water/lava buckets and
+				// tools still work — they are not BlockItems).
+				if (!admin && p.getItemInHand(hand).getItem() instanceof net.minecraft.world.item.BlockItem) {
+					return net.minecraft.world.InteractionResult.FAIL;
+				}
 			}
 			if (staticEvents != null && hand == net.minecraft.world.InteractionHand.MAIN_HAND
 					&& p instanceof net.minecraft.server.level.ServerPlayer sp && hit != null) {
